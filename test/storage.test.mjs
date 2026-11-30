@@ -52,9 +52,9 @@ test('content swap between different storage types keeps type and flags at each 
   validateInventory(drawers);
 });
 
-test('storage labels are searchable including new video boxes', () => {
+test('storage labels and internal type identifiers do not match content searches', () => {
   const locations = inventory.map(drawer => ({ ...drawer, title: '', description: '', remark: '', searchTag: [] }));
-  assert.equal(locations.filter(createDrawerFilter('video box')).length, 17);
-  assert.equal(locations.filter(createDrawerFilter('long drawer')).length, 104);
-  assert.equal(locations.filter(createDrawerFilter('mini 125')).length, 210);
+  for (const query of ['video box', 'long drawer', 'mini', 'mini125', 'video_box']) {
+    assert.equal(locations.filter(createDrawerFilter(query)).length, 0);
+  }
 });

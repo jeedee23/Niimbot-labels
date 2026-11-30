@@ -37,3 +37,15 @@ test('ordinary case-insensitive multiword and field searches are unchanged', () 
   assert.deepEqual(numbers('missing'), []);
   assert.equal(numbers('90-').length, 210);
 });
+
+test('mini matches actual contents across storage types, not storage metadata', () => {
+  const records = [
+    { ...drawers[0], storageType: 'mini125' },
+    { ...drawers[1], storageType: 'mini125', title: 'Mini USB cables' },
+    { ...drawers[2], storageType: 'video_box', searchTag: ['mini'] },
+    { ...drawers[3], storageType: 'long250', remark: 'Mini connectors' },
+    { ...drawers[4], storageType: 'closet_drawer', description: 'Mini switches' }
+  ];
+  assert.deepEqual(records.filter(createDrawerFilter('MINI')).map(drawer => drawer.number),
+    ['002', '003', '004', '005']);
+});
