@@ -1063,15 +1063,18 @@
   {
     "position": "L12/4",
     "number": "059",
-    "title": "TIG MOND",
-    "description": "TIG MOND",
-    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied to 061\nCopied to 063",
+    "title": "LAGERS 12-20 8-20 8-22",
+    "description": "LAGERS",
+    "remark": "Betekenis van GRAB te controleren\nCopied from 074",
     "searchTag": [
-      "TIG",
-      "MOND"
+      "LAGERS",
+      "8",
+      "20",
+      "22",
+      "12"
     ],
     "sourceLabel": "TIG MOND",
-    "photo": "images/MVIMG_20261028_141209.jpg",
+    "photo": "images/drawer_059_bb6441b349a64031a1272290ccbe04c6.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -1351,7 +1354,7 @@
     "number": "074",
     "title": "LAGERS 12-20 8-20 8-22",
     "description": "LAGERS",
-    "remark": "Betekenis van GRAB te controleren",
+    "remark": "Betekenis van GRAB te controleren\nCopied to 059",
     "searchTag": [
       "LAGERS",
       "8",
