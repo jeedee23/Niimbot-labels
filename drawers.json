@@ -1063,15 +1063,17 @@
   {
     "position": "L12/4",
     "number": "059",
-    "title": "LAGERS 12-20 8-20 8-22",
-    "description": "LAGERS",
+    "title": "LAGERS 15/40",
+    "description": "LAGERS groot 15/40",
     "remark": "Betekenis van GRAB te controleren\nCopied from 074",
     "searchTag": [
       "LAGERS",
       "8",
       "20",
       "22",
-      "12"
+      "12",
+      "15",
+      "40"
     ],
     "sourceLabel": "TIG MOND",
     "photo": "images/drawer_059_bb6441b349a64031a1272290ccbe04c6.jpg",
