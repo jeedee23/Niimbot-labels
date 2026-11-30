@@ -1102,15 +1102,14 @@
   {
     "position": "L13/1",
     "number": "061",
-    "title": "TIG MOND mini",
-    "description": "TIG MOND mini",
-    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied from 059",
+    "title": "INOX",
+    "description": "INOX",
+    "remark": "Aanvullend opschrift deels uitgewist\nSwapped with 062",
     "searchTag": [
-      "TIG",
-      "MOND mini"
+      "INOX"
     ],
     "sourceLabel": "19 MM",
-    "photo": "images/drawer_061_f0536326e767444193c7853f49587027.jpg",
+    "photo": "images/MVIMG_20261028_141209.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -1121,14 +1120,15 @@
   {
     "position": "L13/2",
     "number": "062",
-    "title": "INOX",
-    "description": "INOX",
-    "remark": "Aanvullend opschrift deels uitgewist",
+    "title": "TIG MOND mini",
+    "description": "TIG MOND mini",
+    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied from 059\nSwapped with 061",
     "searchTag": [
-      "INOX"
+      "TIG",
+      "MOND mini"
     ],
     "sourceLabel": "INOX",
-    "photo": "images/MVIMG_20261028_141209.jpg",
+    "photo": "images/drawer_061_f0536326e767444193c7853f49587027.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
