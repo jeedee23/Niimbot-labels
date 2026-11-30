@@ -1066,7 +1066,7 @@
     "number": "059",
     "title": "TIG MOND",
     "description": "TIG MOND",
-    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied to 061",
+    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied to 061\nCopied to 063",
     "searchTag": [
       "TIG",
       "MOND"
@@ -1139,15 +1139,15 @@
   {
     "position": "L13/3",
     "number": "063",
-    "title": "40 MM",
-    "description": "40 MM",
-    "remark": "Eerste deel van opschrift niet betrouwbaar leesbaar",
+    "title": "TIG MOND EN HOUDER",
+    "description": "TIG MOND EN HOUDER",
+    "remark": "Eerste deel van opschrift deels bedekt door kabels\nCopied to 061\nCopied from 059",
     "searchTag": [
-      "40",
-      "MM"
+      "TIG",
+      "MOND"
     ],
     "sourceLabel": "40 MM",
-    "photo": "images/MVIMG_20261028_141209.jpg",
+    "photo": "images/drawer_063_b8c29d3978a744ae8e2518f1c8d89577.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
