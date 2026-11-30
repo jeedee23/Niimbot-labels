@@ -4,6 +4,7 @@ import { mkdtemp, writeFile, readFile, rm, mkdir, readdir } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
+import { runInNewContext } from 'node:vm';
 import { createApp } from '../server.mjs';
 import { contentFields, applyContentUpdates, validateInventory, validateContentUpdates, appendRemark } from '../lib/inventory-schema.mjs';
 import { storageFlags } from '../html/storage.js';
@@ -21,6 +22,40 @@ const swap = drawers => ({ updates: [
   { number: '002', base: snapshot(drawers[1]), changes: { ...snapshot(drawers[0]), remark: appendRemark(drawers[0].remark, 'Swapped with 001') } }
 ] });
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1kAAAAASUVORK5CYII=';
+
+test('browser cloning keeps copied content and conflict bases independent of remark edits', async () => {
+  const app = await readFile(new URL('../html/app.js', import.meta.url), 'utf8');
+  const source = app.match(/function clone\(value\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(source);
+  const clone = runInNewContext(`${source}; clone`, { structuredClone });
+  const original = { title: 'Original', remark: 'Keep this remark', searchTag: ['tag'] };
+  const base = clone(original);
+  const changes = clone(base);
+  changes.remark = appendRemark(changes.remark, 'Copied to 002');
+  changes.searchTag.push('new');
+  assert.deepEqual(base, original);
+  assert.notEqual(changes, base);
+  assert.notEqual(changes.searchTag, base.searchTag);
+  const clipboard = clone(original);
+  const paste = clone(clipboard);
+  paste.remark = appendRemark(paste.remark, 'Copied from 001');
+  paste.title = 'Reviewed';
+  assert.deepEqual(clipboard, original);
+  const drawers = inventory();
+  const sourceBase = snapshot(drawers[0]);
+  const sourceChanges = clone(sourceBase);
+  sourceChanges.remark = appendRemark(sourceChanges.remark, 'Copied to 002');
+  const changesToPaste = clone(snapshot(drawers[0]));
+  changesToPaste.remark = appendRemark(changesToPaste.remark, 'Copied from 001');
+  changesToPaste.title = 'Reviewed';
+  const payload = { operation: 'copy', updates: [
+    { number: '002', base: snapshot(drawers[1]), changes: changesToPaste },
+    { number: '001', base: sourceBase, changes: sourceChanges }
+  ] };
+  applyContentUpdates(drawers, payload);
+  assert.equal(drawers[1].title, 'Reviewed');
+  assert.equal(drawers[0].remark, appendRemark(sourceBase.remark, 'Copied to 002'));
+});
 
 test('swap exchanges all content including uploaded photos without moving drawer identity', () => {
   const drawers = inventory();

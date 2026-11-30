@@ -252,7 +252,7 @@ async function updatePreview() {
 elements['show-preview'].addEventListener('change', () => { void updatePreview(); });
 
 function clone(value) {
-  return Array.isArray(value) ? [...value] : value;
+  return structuredClone(value);
 }
 
 function same(a, b) {
