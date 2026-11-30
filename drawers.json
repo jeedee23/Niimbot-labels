@@ -2786,14 +2786,16 @@
   {
     "position": "L30/3",
     "number": "148",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "title": "MOTOR REG DC",
+    "description": "DC motorregelaars",
+    "remark": "Opschrift: MOTOR REG DC\nCopied from 149",
     "searchTag": [
-      "te controleren"
+      "MOTOR",
+      "REG",
+      "DC"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141301.jpg",
+    "photo": "images/drawer_148_3207e628e99348769bdce17ce2cf01db.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -2806,7 +2808,7 @@
     "number": "149",
     "title": "MOTOR REG DC",
     "description": "DC motorregelaars",
-    "remark": "Opschrift: MOTOR REG DC",
+    "remark": "Opschrift: MOTOR REG DC\nCopied to 148",
     "searchTag": [
       "MOTOR",
       "REG",
