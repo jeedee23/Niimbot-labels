@@ -953,7 +953,7 @@
     "number": "053",
     "title": "KOPER 1/4 MOF T STOP",
     "description": "KOPER 1/4 MOF T STOP",
-    "remark": "Opschrift deels uitgewist; alleen begin B lijkt leesbaar; inhoud te controleren",
+    "remark": "Opschrift deels uitgewist; alleen begin B lijkt leesbaar; inhoud te controleren\nCopied to 054",
     "searchTag": [
       "KOPER 1/4 MOF T STOP"
     ],
@@ -969,14 +969,14 @@
   {
     "position": "L11/4",
     "number": "054",
-    "title": "TIG",
-    "description": "TIG",
-    "remark": "Opschrift: TIG",
+    "title": "KOPER 1/4 MOF T STOP",
+    "description": "KOPER 1/4 MOF T STOP",
+    "remark": "Opschrift deels uitgewist; alleen begin B lijkt leesbaar; inhoud te controleren\nCopied from 053",
     "searchTag": [
-      "TIG"
+      "KOPER 1/4 MOF T STOP"
     ],
     "sourceLabel": "TIG",
-    "photo": "images/MVIMG_20261028_141209.jpg",
+    "photo": "images/drawer_054_d4f70c0ae93a4ac8a0095aef83b12771.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
