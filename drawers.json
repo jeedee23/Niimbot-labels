@@ -2754,12 +2754,10 @@
   {
     "position": "L30/1",
     "number": "146",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
-    "searchTag": [
-      "te controleren"
-    ],
+    "title": "DRAAI KNOPPEN",
+    "description": "Draai knoppen regeling analoog",
+    "remark": "",
+    "searchTag": [],
     "sourceLabel": "",
     "photo": "images/MVIMG_20261028_141301.jpg",
     "storageType": "mini125",
