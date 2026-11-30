@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
 import { createWorker } from '../worker.mjs';
+import { contentFields, validateInventory } from '../lib/inventory-schema.mjs';
 
 const inventory = JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8'));
 const keys = await generateKeyPair('RS256');
@@ -107,6 +108,74 @@ function fixture() {
 }
 
 const pngContent = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1kAAAAASUVORK5CYII=';
+
+const contentSnapshot = drawer => Object.fromEntries(contentFields.map(field => [field, structuredClone(drawer[field])]));
+const contentSwap = drawers => ({ updates: [
+  { number: '001', base: contentSnapshot(drawers[0]), changes: contentSnapshot(drawers[1]) },
+  { number: '002', base: contentSnapshot(drawers[1]), changes: contentSnapshot(drawers[0]) }
+] });
+function sendContent(f, payload, requestOrigin = origin) {
+  return f.worker.fetch(new Request(`${origin}/api/content`, {
+    method: 'POST',
+    headers: { 'Cf-Access-Jwt-Assertion': validToken, Origin: requestOrigin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }), env);
+}
+
+test('hosted swap saves both drawers in one GitHub inventory commit', async () => {
+  const f = fixture();
+  f.remote()[0].title = 'First';
+  f.remote()[1].title = 'Second';
+  f.remote()[0].photo = `images/drawer_001_${'a'.repeat(32)}.png`;
+  const payload = contentSwap(f.remote());
+  const response = await sendContent(f, payload);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).drawers.length, 2);
+  assert.deepEqual(contentSnapshot(f.remote()[0]), payload.updates[0].changes);
+  assert.deepEqual(contentSnapshot(f.remote()[1]), payload.updates[1].changes);
+  assert.equal(validateInventory(f.remote()).length, 210);
+  assert.equal(f.calls.filter(call => call.options.method === 'PUT').length, 1);
+});
+
+test('hosted swap retries unrelated SHA race without losing other drawer edits', async () => {
+  const f = fixture();
+  const payload = contentSwap(f.remote());
+  f.race(remote => { remote[2].title = 'Other user edit'; });
+  assert.equal((await sendContent(f, payload)).status, 200);
+  assert.equal(f.remote()[2].title, 'Other user edit');
+  assert.deepEqual(contentSnapshot(f.remote()[0]), payload.updates[0].changes);
+});
+
+test('hosted swap conflict preserves both drawers and reports no partial replacement', async () => {
+  const f = fixture();
+  const payload = contentSwap(f.remote());
+  f.race(remote => { remote[1].remark = 'Concurrent destination edit'; });
+  const before = contentSnapshot(f.remote()[0]);
+  assert.equal((await sendContent(f, payload)).status, 409);
+  assert.deepEqual(contentSnapshot(f.remote()[0]), before);
+  assert.equal(f.remote()[1].remark, 'Concurrent destination edit');
+});
+
+test('hosted paste saves retained copied photo bytes to a new destination image', async () => {
+  const f = fixture();
+  const content = contentSnapshot(f.remote()[0]);
+  content.photo = `images/drawer_001_${'a'.repeat(32)}.png`;
+  const response = await sendContent(f, {
+    updates: [{ number: '002', base: contentSnapshot(f.remote()[1]), changes: content }],
+    image: { type: 'image/png', content: pngContent }
+  });
+  assert.equal(response.status, 200);
+  const saved = (await response.json()).drawers[0];
+  assert.match(saved.photo, /^images\/drawer_002_/);
+  assert.equal(saved.title, content.title);
+  assert.equal(f.photos.get(`/repos/test-owner/test-repository/contents/html/${saved.photo}`), pngContent);
+});
+
+test('hosted content endpoint rejects cross-origin edits before writing', async () => {
+  const f = fixture();
+  assert.equal((await sendContent(f, contentSwap(f.remote()), 'https://other.example')).status, 403);
+  assert.equal(f.calls.length, 0);
+});
 
 test('hosted grouped image remains until its last drawer is replaced', async () => {
   const f = fixture();

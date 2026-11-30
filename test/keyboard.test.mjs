@@ -76,3 +76,18 @@ test('touch layout retains 70/30 viewport split, 65/35 columns, fullscreen and o
   assert.match(app, /fullscreenchange/);
   assert.match(html, /inputmode="none"/);
 });
+
+test('compact search and action toolbar share 60px heights and shorter result rows', async () => {
+  const [html, css] = await Promise.all([
+    readFile(new URL('../html/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../html/styles.css', import.meta.url), 'utf8')
+  ]);
+  const toolbar = html.slice(html.indexOf('<div class="main-actions">'), html.indexOf('<div class="result-summary">'));
+  for (const id of ['print-labels', 'edit-drawer', 'fullscreen', 'copy-content', 'clear-copy', 'swap-content', 'cancel-swap']) {
+    assert.ok(toolbar.includes(`id="${id}"`));
+  }
+  assert.doesNotMatch(html, /class="content-actions"/);
+  assert.match(css, /\.search-toolbar \{[^}]*height: 60px/);
+  assert.match(css, /\.main-actions \{[^}]*display: flex;[^}]*height: 60px;[^}]*overflow-x: auto/);
+  assert.match(css, /\.drawer-select \{[^}]*min-height: calc\(6\.2vh - \.666667px\)/);
+});

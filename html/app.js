@@ -7,6 +7,7 @@ const elements = Object.fromEntries([
   'fullscreen', 'fullscreen-status', 'more-actions',
   'selected', 'source-label', 'photo', 'photo-link', 'photo-message', 'photo-name',
   'new-photo', 'photo-file', 'photo-status',
+  'copy-content', 'clear-copy', 'swap-content', 'cancel-swap', 'content-status',
   'make-label', 'label-status', 'selection-count', 'clear-selection', 'select-visible',
   'connect-printer', 'print-labels', 'disconnect-printer', 'printer-status', 'printer-presence'
 ].map(id => [id, document.getElementById(id)]));
@@ -25,6 +26,11 @@ let printerClient = null;
 let printerBusy = false;
 let photoUploading = false;
 let photoTarget = null;
+let copiedContent = null;
+let swapNumber = null;
+let contentDraft = null;
+let contentBusy = false;
+let contentTimer = null;
 const serialSupported = window.isSecureContext && typeof navigator.serial?.requestPort === 'function';
 const printerPresence = serialSupported ? monitorPrinterPresence(navigator.serial, count => {
   elements['printer-presence'].textContent = count ?
@@ -65,6 +71,7 @@ function visibleNumbers() {
 }
 
 function updateSelection() {
+  updateContentControls();
   const visible = visibleNumbers();
   const visibleSelected = visible.filter(number => selectedNumbers.has(number)).length;
   const hidden = selectedNumbers.size - visibleSelected;
@@ -222,22 +229,31 @@ function status(message, error = false) {
 }
 
 function updateStatus() {
-  elements.save.disabled = !canEdit() || pending.size === 0 || inFlight.size > 0;
-  elements['editor-save'].disabled = !canEdit() || !pending.has(editorNumber) || inFlight.has(editorNumber);
+  updateContentControls();
+  elements.save.disabled = !canEdit() || contentBusy || (!pending.size && !contentDraft) || inFlight.size > 0;
+  elements['editor-save'].disabled = !canEdit() || contentBusy ||
+    (!pending.has(editorNumber) && !contentDraft?.updates.some(update => update.number === editorNumber)) || inFlight.has(editorNumber);
   elements['edit-drawer'].disabled = !canEdit() || selectedNumbers.size !== 1;
-  elements.reload.disabled = reloading || photoUploading || inFlight.size > 0;
-  elements['new-photo'].disabled = !canEdit() || photoUploading || !selectedNumber;
+  elements.reload.disabled = reloading || photoUploading || contentBusy || inFlight.size > 0;
+  elements['new-photo'].disabled = !canEdit() || photoUploading || contentBusy || Boolean(contentDraft) || !selectedNumber;
   elements['search-button'].disabled = reloading || drawers.length === 0;
   for (const [number, row] of rows) {
-    row.element.classList.toggle('dirty', pending.has(number));
-    row.element.classList.toggle('failed', failures.has(number));
-    row.status.textContent = failures.has(number) ? 'Save failed' : inFlight.has(number) ? 'Saving...' : pending.has(number) ? 'Unsaved' : '';
+    const transferring = contentDraft?.updates.some(update => update.number === number);
+    row.element.classList.toggle('dirty', pending.has(number) || Boolean(transferring));
+    row.element.classList.toggle('failed', failures.has(number) || Boolean(transferring && contentDraft.failed));
+    row.status.textContent = failures.has(number) || (transferring && contentDraft.failed) ? 'Save failed' :
+      inFlight.has(number) || (transferring && contentBusy) ? 'Saving...' : pending.has(number) || transferring ? 'Unsaved' : '';
   }
   if (readOnly) {
     status('Hosted preview is read-only. Saving will be enabled after access protection and GitHub storage are configured.');
   } else if (failures.size) {
     const [number, message] = failures.entries().next().value;
     status(`${number}: ${message} Unsaved edits remain available in Export JSON.`, true);
+  } else if (contentBusy) {
+    status('Preparing or saving drawer content...');
+  } else if (contentDraft) {
+    status(contentDraft.failed ? 'Content save failed. Draft retained; check the content error before retrying.' :
+      'Pasted content is unsaved. Saving after 10 seconds without typing, including search.', contentDraft.failed);
   } else if (inFlight.size) {
     status(`Saving ${inFlight.size} drawer(s)...`);
   } else if (pending.size) {
@@ -271,10 +287,11 @@ document.addEventListener('input', event => {
   for (const number of pending.keys()) {
     if (!failures.has(number)) schedule(number);
   }
+  if (contentDraft && !contentDraft.failed && !contentBusy) scheduleContent();
 });
 
 function edit(drawer, field, value) {
-  if (!canEdit()) {
+  if (!canEdit() || contentBusy || contentDraft?.updates.some(update => update.number === drawer.number)) {
     rows.get(drawer.number).inputs[field].value = field === 'searchTag' ? drawer[field].join(',') : drawer[field];
     status('This inventory is read-only or reloading. No edit was saved.', true);
     return;
@@ -353,6 +370,193 @@ async function saveDrawer(number) {
   }
 }
 
+function contentSnapshot(drawer) {
+  return Object.fromEntries([...fields, 'photo'].map(field => [field, clone(drawer[field])]));
+}
+
+function contentStatus(message, error = false) {
+  elements['content-status'].hidden = false;
+  elements['content-status'].textContent = message;
+  elements['content-status'].classList.toggle('error', error);
+}
+
+function updateContentControls() {
+  const number = selectedNumbers.size === 1 ? [...selectedNumbers][0] : null;
+  const blocked = !canEdit() || photoUploading || contentBusy || Boolean(contentDraft);
+  elements['copy-content'].textContent = copiedContent ? 'Paste content' : 'Copy content';
+  elements['copy-content'].disabled = blocked || !number;
+  elements['clear-copy'].hidden = !copiedContent;
+  elements['clear-copy'].disabled = contentBusy;
+  elements['swap-content'].textContent = swapNumber ? `Swap with ${swapNumber}` : 'Swap content';
+  elements['swap-content'].disabled = blocked || !number || number === swapNumber;
+  elements['cancel-swap'].hidden = !swapNumber;
+  elements['cancel-swap'].disabled = contentBusy;
+  for (const [rowNumber, row] of rows) {
+    for (const input of Object.values(row.inputs)) {
+      input.readOnly = !canEdit() || contentBusy || Boolean(contentDraft?.updates.some(update => update.number === rowNumber));
+    }
+  }
+}
+
+function scheduleContent() {
+  clearTimeout(contentTimer);
+  contentTimer = setTimeout(() => { contentTimer = null; void saveContent(); }, delay);
+}
+
+async function saveContent() {
+  if (!contentDraft || contentBusy || !canEdit()) return;
+  clearTimeout(contentTimer);
+  contentTimer = null;
+  contentBusy = true;
+  updateStatus();
+  try {
+    const result = await api('/api/content', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates: contentDraft.updates, ...(contentDraft.image ? { image: contentDraft.image } : {}) })
+    });
+    for (const saved of result.drawers) {
+      const drawer = drawers.find(item => item.number === saved.number);
+      for (const field of [...fields, 'photo']) drawer[field] = clone(saved[field]);
+      refreshContent(drawer);
+    }
+    contentDraft = null;
+    contentStatus(`Content saved.${result.warning ? ` ${result.warning}` : ''}`, Boolean(result.warning));
+  } catch (error) {
+    console.error('Content save failed:', error);
+    contentDraft.failed = true;
+    contentStatus(`Content save failed: ${error.message} Draft retained in Export JSON. A lost response may mean the save completed; reload to check before retrying.`, true);
+  } finally {
+    contentBusy = false;
+    filter();
+    updateStatus();
+  }
+}
+
+function refreshContent(drawer) {
+  for (const field of fields) rows.get(drawer.number).inputs[field].value =
+    field === 'searchTag' ? drawer[field].join(',') : drawer[field];
+  updateRow(drawer);
+  if (selectedNumber === drawer.number) select(drawer);
+}
+
+async function prepareContent(numbers) {
+  contentBusy = true;
+  updateStatus();
+  try {
+    for (const number of numbers) {
+      await saveDrawer(number);
+      if (pending.has(number) || inFlight.has(number)) throw new Error(`Save drawer ${number}'s existing edits first.`);
+    }
+  } catch (error) {
+    contentBusy = false;
+    updateStatus();
+    throw error;
+  }
+}
+
+elements['clear-copy'].addEventListener('click', () => {
+  copiedContent = null;
+  updateContentControls();
+});
+elements['cancel-swap'].addEventListener('click', () => {
+  swapNumber = null;
+  updateContentControls();
+});
+elements['copy-content'].addEventListener('click', async () => {
+  if (elements['copy-content'].disabled) return;
+  const number = [...selectedNumbers][0];
+  const drawer = drawers.find(item => item.number === number);
+  if (copiedContent) {
+    if (!confirm(`Replace drawer ${number}'s content with the copied content from drawer ${copiedContent.number}?`)) return;
+    try {
+      await prepareContent([number]);
+      const changes = clone(copiedContent.content);
+      contentDraft = { updates: [{ number, base: contentSnapshot(drawer), changes }], image: copiedContent.image, failed: false };
+      for (const field of [...fields, 'photo']) drawer[field] = clone(changes[field]);
+      refreshContent(drawer);
+      contentStatus(`Content pasted into ${number}. Saving after 10 seconds without typing.`);
+      scheduleContent();
+    } catch (error) {
+      contentStatus(`Could not paste: ${error.message}`, true);
+    } finally {
+      contentBusy = false;
+      filter();
+      updateStatus();
+    }
+    return;
+  }
+  contentBusy = true;
+  updateStatus();
+  try {
+    const content = contentSnapshot(drawer);
+    let image;
+    if (content.photo) {
+      const path = /^images\/drawer_\d{3}_/.test(content.photo) ? `/api/photos/${content.photo.slice(7)}` : content.photo;
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`Could not copy the photo (HTTP ${response.status}).`);
+      const blob = await response.blob();
+      if (!['image/png', 'image/jpeg'].includes(blob.type)) throw new Error('The copied photo is not a PNG or JPG.');
+      const { preparePhoto, maximumPhotoBytes } = await import('./photo-upload.js');
+      if (blob.size > maximumPhotoBytes) {
+        const prepared = await preparePhoto(new File([blob], 'copied-photo', { type: blob.type }));
+        image = { type: prepared.type, content: prepared.content };
+      } else {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 8192) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+        }
+        image = { type: blob.type, content: btoa(binary) };
+      }
+    }
+    copiedContent = { number, content, image };
+    contentStatus(`Content from ${number} copied in memory. Select a drawer to paste.`);
+  } catch (error) {
+    console.error('Could not copy content:', error);
+    contentStatus(`Could not copy content: ${error.message}`, true);
+  } finally {
+    contentBusy = false;
+    updateStatus();
+  }
+});
+elements['swap-content'].addEventListener('click', async () => {
+  if (elements['swap-content'].disabled) return;
+  const number = [...selectedNumbers][0];
+  if (!swapNumber) {
+    swapNumber = number;
+    updateContentControls();
+    return;
+  }
+  const source = swapNumber;
+  if (!confirm(`Swap the contents of drawers ${source} and ${number}?`)) return;
+  try {
+    await prepareContent([source, number]);
+    const first = drawers.find(item => item.number === source);
+    const second = drawers.find(item => item.number === number);
+    const firstContent = contentSnapshot(first);
+    const secondContent = contentSnapshot(second);
+    contentDraft = { updates: [
+      { number: source, base: firstContent, changes: secondContent },
+      { number, base: secondContent, changes: firstContent }
+    ], failed: false };
+    for (const field of [...fields, 'photo']) {
+      first[field] = clone(secondContent[field]);
+      second[field] = clone(firstContent[field]);
+    }
+    refreshContent(first);
+    refreshContent(second);
+    swapNumber = null;
+    contentBusy = false;
+    await saveContent();
+  } catch (error) {
+    contentStatus(`Could not swap: ${error.message}`, true);
+  } finally {
+    contentBusy = false;
+    filter();
+    updateStatus();
+  }
+});
+
 function clearPhoto() {
   rows.get(selectedNumber)?.element.classList.remove('active');
   selectedNumber = null;
@@ -379,7 +583,7 @@ function select(drawer) {
   selectedNumber = drawer.number;
   rows.get(selectedNumber).element.classList.add('active');
   elements.selected.textContent = `${drawer.number} · ${drawer.position} · ${drawer.title}`;
-  elements['new-photo'].disabled = !canEdit() || photoUploading;
+  elements['new-photo'].disabled = !canEdit() || photoUploading || contentBusy || Boolean(contentDraft);
   elements['source-label'].textContent = drawer.sourceLabel ? `Source label: ${drawer.sourceLabel}` : 'No readable source label.';
   elements['photo-name'].textContent = drawer.photo || '';
   elements.photo.hidden = false;
@@ -536,6 +740,7 @@ elements['done-editing'].addEventListener('click', () => {
   keyboard.focusTarget(elements.search);
 });
 elements['editor-save'].addEventListener('click', () => {
+  if (contentDraft?.updates.some(update => update.number === editorNumber)) { void saveContent(); return; }
   if (editorNumber) void saveDrawer(editorNumber);
 });
 document.addEventListener('focusin', event => {
@@ -635,11 +840,12 @@ elements['make-label'].addEventListener('click', async () => {
   }
 });
 elements.save.addEventListener('click', () => {
+  void saveContent();
   for (const number of pending.keys()) void saveDrawer(number);
 });
 elements.reload.addEventListener('click', async () => {
-  if (photoUploading || reloading || inFlight.size) return;
-  if (pending.size && !confirm('Discard unsaved edits and load the latest inventory? Export JSON first if you need to keep your edits.')) return;
+  if (photoUploading || contentBusy || reloading || inFlight.size) return;
+  if ((pending.size || contentDraft) && !confirm('Discard unsaved edits and load the latest inventory? Export JSON first if you need to keep your edits.')) return;
   reloading = true;
   elements.reload.disabled = true;
   elements.save.disabled = true;
@@ -647,9 +853,14 @@ elements.reload.addEventListener('click', async () => {
   elements['editor-save'].disabled = true;
   elements['search-button'].disabled = true;
   elements.search.disabled = true;
+  updateContentControls();
   for (const row of rows.values()) for (const input of Object.values(row.inputs)) input.disabled = true;
   try {
     const result = await api('/api/drawers');
+    clearTimeout(contentTimer);
+    contentTimer = null;
+    contentDraft = null;
+    elements['content-status'].hidden = true;
     for (const timer of timers.values()) clearTimeout(timer);
     timers.clear();
     pending.clear();
@@ -666,12 +877,15 @@ elements.reload.addEventListener('click', async () => {
     reloading = false;
     status(`Reload failed: ${error.message} Existing edits have been retained.`, true);
     elements.reload.disabled = false;
-    elements.save.disabled = !canEdit() || pending.size === 0 || inFlight.size > 0;
+    elements.save.disabled = !canEdit() || (!pending.size && !contentDraft) || inFlight.size > 0;
     elements['edit-drawer'].disabled = !canEdit() || selectedNumbers.size !== 1;
-    elements['editor-save'].disabled = !canEdit() || !pending.has(editorNumber) || inFlight.has(editorNumber);
+    elements['editor-save'].disabled = !canEdit() || contentBusy ||
+      (!pending.has(editorNumber) && !contentDraft?.updates.some(update => update.number === editorNumber)) || inFlight.has(editorNumber);
     elements['search-button'].disabled = drawers.length === 0;
     elements.search.disabled = drawers.length === 0;
     for (const row of rows.values()) for (const input of Object.values(row.inputs)) input.disabled = false;
+    updateContentControls();
+    if (contentDraft && !contentDraft.failed) scheduleContent();
   }
 });
 elements.export.addEventListener('click', () => {
@@ -683,7 +897,7 @@ function photoStatus(message, error = false) {
   elements['photo-status'].classList.toggle('error', error);
 }
 function choosePhoto() {
-  if (photoUploading) return;
+  if (photoUploading || contentBusy || contentDraft) return;
   if (!canEdit()) {
     photoStatus('This inventory is read-only or reloading. No image was uploaded.', true);
     return;
@@ -706,6 +920,10 @@ elements['photo-file'].addEventListener('change', async () => {
   const target = photoTarget;
   photoTarget = null;
   if (!file || !target || photoUploading) return;
+  if (contentBusy || contentDraft) {
+    photoStatus('Finish saving the content operation before uploading a photo.', true);
+    return;
+  }
   if (!canEdit()) { photoStatus('This inventory is read-only. No image was uploaded.', true); return; }
   photoUploading = true;
   updateStatus();
@@ -750,7 +968,7 @@ elements.photo.addEventListener('load', () => {
   if (elements.photo.getAttribute('src') !== 'images/dummy.jpg') elements['photo-message'].hidden = true;
 });
 window.addEventListener('beforeunload', event => {
-  if (pending.size || inFlight.size || printerBusy || photoUploading) {
+  if (pending.size || contentDraft || contentBusy || inFlight.size || printerBusy || photoUploading) {
     event.preventDefault();
     event.returnValue = '';
   }

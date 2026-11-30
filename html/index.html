@@ -20,6 +20,10 @@
         <button id="edit-drawer" type="button" disabled>Edit</button>
         <button id="clear-selection" type="button" disabled>Clear</button>
         <button id="fullscreen" type="button" aria-pressed="false">Full screen</button>
+        <button id="copy-content" type="button" disabled>Copy content</button>
+        <button id="clear-copy" type="button" hidden>Clear copy</button>
+        <button id="swap-content" type="button" disabled>Swap content</button>
+        <button id="cancel-swap" type="button" hidden>Cancel swap</button>
         <details id="more-actions">
           <summary>More</summary>
           <div class="more-menu">
@@ -45,6 +49,7 @@
         <p id="label-status" role="status" hidden></p>
         <p id="keyboard-status" role="status" hidden></p>
         <p id="fullscreen-status" role="status" hidden></p>
+        <p id="content-status" role="status" aria-live="polite" hidden></p>
       </div>
       <section id="results" class="results" aria-label="Drawer results">
         <div id="drawers" role="list" aria-label="Drawers"></div>

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { createInventoryStore, InventoryError } from './lib/inventory.mjs';
-import { drawerPhotoPattern } from './lib/inventory-schema.mjs';
+import { drawerPhotoPattern, validateContentUpdates } from './lib/inventory-schema.mjs';
 import { validatePhotoUpload, maximumPhotoBodyBytes } from './lib/photo-upload.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -82,6 +82,28 @@ export function createApp({ inventoryPath = join(root, 'drawers.json'), htmlPath
       }
       const match = /^\/api\/drawers\/(\d{3})$/.exec(url.pathname);
       const photoMatch = /^\/api\/drawers\/(\d{3})\/photo$/.exec(url.pathname);
+      if (request.method === 'POST' && url.pathname === '/api/content') {
+        const payload = await readBody(request, maximumPhotoBodyBytes + 512 * 1024);
+        const updates = validateContentUpdates(payload);
+        let photo;
+        let path;
+        if (payload.image) {
+          const image = validatePhotoUpload({ ...payload.image, basePhoto: null });
+          photo = `images/drawer_${updates[0].number}_${randomUUID().replaceAll('-', '')}.${image.extension}`;
+          path = join(htmlPath, photo);
+          await writeFile(path, image.bytes, { flag: 'wx' });
+        }
+        let saved = false;
+        try {
+          const result = await store.replaceContent(payload, photo,
+            oldPhoto => rm(join(htmlPath, oldPhoto), { force: true }));
+          saved = true;
+          sendJson(response, 200, result);
+        } finally {
+          if (path && !saved) await rm(path, { force: true });
+        }
+        return;
+      }
       if (request.method === 'POST' && photoMatch) {
         const payload = await readBody(request, maximumPhotoBodyBytes);
         const image = validatePhotoUpload(payload);

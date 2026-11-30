@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, errors } from 'jose';
-import { applyPatch, applyPhoto, unusedPhoto, drawerPhotoPattern, validateInventory, validatePatch, InventoryError } from './lib/inventory-schema.mjs';
+import { applyPatch, applyPhoto, applyContentUpdates, validateContentUpdates, unusedPhoto, drawerPhotoPattern, validateInventory, validatePatch, InventoryError } from './lib/inventory-schema.mjs';
 import { validatePhotoUpload, maximumPhotoBodyBytes } from './lib/photo-upload.mjs';
 
 const maximumBodySize = 512 * 1024;
@@ -213,6 +213,62 @@ export function createWorker({ fetchGitHub = fetch, signingKeys } = {}) {
         }
         const match = /^\/api\/drawers\/(\d{3})$/.exec(url.pathname);
         const photoMatch = /^\/api\/drawers\/(\d{3})\/photo$/.exec(url.pathname);
+        if (request.method === 'POST' && url.pathname === '/api/content') {
+          if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
+            throw new InventoryError(403, 'Only same-origin edits are allowed.');
+          }
+          const payload = await readBody(request, maximumPhotoBodyBytes + maximumBodySize);
+          const updates = validateContentUpdates(payload);
+          let photo;
+          if (payload.image) {
+            const image = validatePhotoUpload({ ...payload.image, basePhoto: null });
+            const initial = await readInventory(env, config);
+            applyContentUpdates(initial.drawers, payload);
+            photo = `images/drawer_${updates[0].number}_${crypto.randomUUID().replaceAll('-', '')}.${image.extension}`;
+            const endpoint = config.endpoint.replace(/contents\/drawers\.json$/, `contents/html/${photo}`);
+            const response = await githubRequest(endpoint, {
+              method: 'PUT', headers: { ...config.headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: `Copy photo to drawer ${updates[0].number}\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`,
+                branch: env.GITHUB_BRANCH, content: payload.image.content
+              })
+            });
+            if (!response.ok) throw githubError(response);
+            const saved = await response.json();
+            if (!/^[a-f0-9]{40}$/.test(saved.content?.sha || '')) {
+              throw new InventoryError(502, 'GitHub did not confirm copied image storage. Reload before retrying.');
+            }
+          }
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const latest = await readInventory(env, config);
+            const changed = applyContentUpdates(latest.drawers, payload, photo);
+            const response = await githubRequest(config.endpoint, {
+              method: 'PUT', headers: { ...config.headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: `${updates.length === 2 ? 'Swap contents of drawers' : 'Paste content into drawer'} ${updates.map(update => update.number).join(' and ')}\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`,
+                branch: env.GITHUB_BRANCH, sha: latest.sha,
+                content: encodeContent(`${JSON.stringify(latest.drawers, null, 2)}\n`)
+              })
+            });
+            if (response.status === 409) continue;
+            if (!response.ok) throw githubError(response);
+            const saved = await response.json();
+            if (!/^[a-f0-9]{40}$/.test(saved.content?.sha || '')) {
+              throw new InventoryError(502, 'Invalid save confirmation. Reload to check whether the content was saved before retrying.');
+            }
+            const result = { drawers: changed, revision: saved.content.sha };
+            try {
+              for (const oldPhoto of new Set(updates.map(update => update.base.photo))) {
+                if (unusedPhoto(latest.drawers, oldPhoto)) await removeUnusedPhoto(env, config, oldPhoto);
+              }
+            } catch (error) {
+              console.error('Content saved, but unused photo cleanup failed:', error.message);
+              result.warning = 'Content is saved, but an unused old image could not be deleted. Check the Worker logs.';
+            }
+            return json(result);
+          }
+          throw new InventoryError(409, 'Inventory changed repeatedly. No automatic retry; reload before retrying.');
+        }
         if ((request.method === 'PATCH' && match) || (request.method === 'POST' && photoMatch)) {
           if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
             throw new InventoryError(403, 'Only same-origin edits are allowed.');
