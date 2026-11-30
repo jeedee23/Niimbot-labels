@@ -1955,12 +1955,14 @@
   {
     "position": "L31/2",
     "number": "152",
-    "title": "USB-C BOARD",
-    "description": "USB-C boards",
+    "title": "USB-C BOARD STEP UP MT3608",
+    "description": "USB-C boards and step up converters small current",
     "remark": "Opschrift: USB-C BOARD",
     "searchTag": [
       "USB-C",
-      "BOARD"
+      "BOARD",
+      "STEP",
+      "UP"
     ],
     "sourceLabel": "USB-C BOARD",
     "photo": "images/MVIMG_20261028_141250.jpg"
