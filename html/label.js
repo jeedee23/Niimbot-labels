@@ -1,5 +1,71 @@
 export const labelSize = { width: 50, height: 30, margin: 1.5 };
 
+export function labelCount(drawer) {
+  return drawer.storageType === 'video_box' ? 2 : 1;
+}
+
+export function fitLabelText(value, { width, height, maximumSize, minimumSize = 2.5 }, measure, field) {
+  const paragraphs = value.replace(/\r\n?/g, '\n').split('\n');
+  for (let step = 0; step <= Math.round((maximumSize - minimumSize) * 10); step++) {
+    const size = maximumSize - step / 10;
+    const lines = [];
+    let tooWide = false;
+    for (const paragraph of paragraphs) {
+      let line = '';
+      const words = paragraph.trim().split(/\s+/).filter(Boolean);
+      for (const word of words) {
+        if (measure(word, size) > width) { tooWide = true; break; }
+        const candidate = line ? `${line} ${word}` : word;
+        if (measure(candidate, size) > width) { lines.push(line); line = word; }
+        else line = candidate;
+      }
+      lines.push(line);
+      if (tooWide) break;
+    }
+    const lineHeight = size * 1.35;
+    if (!tooWide && lines.length * lineHeight <= height) return { lines, size, lineHeight };
+  }
+  throw new Error(`${field} does not fit at the minimum readable font size. Shorten the text or the longest word; nothing was truncated.`);
+}
+
+export function labelLayouts(drawer, measure) {
+  const legacy = labelContent(drawer);
+  if (['closet_drawer', 'closed_plank'].includes(drawer.storageType)) {
+    throw new Error(`Drawer ${drawer.number}: the label layout for this storage type has not been designed yet.`);
+  }
+  const text = (value, x, y, size, weight = 400, align = 'left') => ({ value, x, y, size, weight, align });
+  if (drawer.storageType !== 'video_box') {
+    return [{
+      number: drawer.number, width: 50, height: 30, border: { x: 2, y: 2, width: 46, height: 9 },
+      texts: [
+        ...legacy.title.map((line, index) => text(line, 25, 6 + index * 4, 4.233333, 700, 'center')),
+        ...legacy.description.map((line, index) => text(line, 2, 16 + index * 3, 2.8)),
+        text(legacy.number, 2, 28, 8.466667, 700),
+        text(legacy.position, 48, 27, 3, 400, 'right')
+      ]
+    }];
+  }
+  const fit = (value, area, field, weight = 400) =>
+    fitLabelText(value, area, (word, size) => measure(word, size, weight), `Drawer ${drawer.number} ${field}`);
+  const title = fit(drawer.title, { width: 24, height: 27, maximumSize: 4.5 }, 'title');
+  const description = fit(drawer.description, { width: 24, height: 36, maximumSize: 4 }, 'description');
+  const number = fit(drawer.number, { width: 24, height: 15, maximumSize: 12, minimumSize: 8 }, 'number', 700);
+  const border = { x: 1.7, y: 1.7, width: 26.6, height: 46.6, radius: 4 };
+  return [
+    {
+      number: drawer.number, width: 30, height: 50, border,
+      texts: [
+        text(drawer.number, 15, 3 + number.size, number.size, 700, 'center'),
+        ...title.lines.map((line, index) => text(line, 3, 20 + title.size + index * title.lineHeight, title.size))
+      ]
+    },
+    {
+      number: drawer.number, width: 30, height: 50, border,
+      texts: description.lines.map((line, index) => text(line, 3, 6 + description.size + index * description.lineHeight, description.size))
+    }
+  ];
+}
+
 function xml(value) {
   return value.replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
@@ -49,6 +115,9 @@ export function labelContent(drawer) {
 
 export function createLabelSvg(drawer) {
   const { title, description } = labelContent(drawer);
+  if (drawer.storageType === 'video_box' || ['closet_drawer', 'closed_plank'].includes(drawer.storageType)) {
+    throw new Error('This SVG template is only for mini/long drawers. Use the live preview, USB print or PDF export for storage-specific labels.');
+  }
   const spans = (lines, x, y, step) => lines.map((line, index) => `      <tspan x="${x}" y="${y + index * step}">${xml(line)}</tspan>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="30mm" viewBox="0 0 50 30">

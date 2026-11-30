@@ -91,3 +91,26 @@ test('compact search and action toolbar share 60px heights and shorter result ro
   assert.match(css, /\.main-actions \{[^}]*display: flex;[^}]*height: 60px;[^}]*overflow-x: auto/);
   assert.match(css, /\.drawer-select \{[^}]*min-height: calc\(6\.2vh - \.666667px\)/);
 });
+
+test('paste opens editable review with explicit save confirmation and no transfer autosave', async () => {
+  const app = await readFile(new URL('../html/app.js', import.meta.url), 'utf8');
+  assert.match(app, /review: true/);
+  assert.match(app, /openEditor\(number\);/);
+  assert.match(app, /alert\('Review the pasted content\. Save if you are sure/);
+  assert.match(app, /contentDraft\.review && !confirm/);
+  assert.match(app, /transfer\.changes\[field\] = clone\(value\)/);
+  assert.doesNotMatch(app, /scheduleContent|contentTimer/);
+});
+
+test('label preview toggles an overlay in the photo stage only while editing', async () => {
+  const [html, css, app] = await Promise.all([
+    readFile(new URL('../html/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../html/styles.css', import.meta.url), 'utf8'),
+    readFile(new URL('../html/app.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(html, /id="show-preview" type="checkbox"/);
+  assert.match(html, /class="photo-stage"[\s\S]*id="photo-link"[\s\S]*id="label-preview"/);
+  assert.match(css, /#label-preview \{ position: absolute; inset: 0/);
+  assert.match(app, /editorNumber && elements\['show-preview'\]\.checked/);
+  assert.match(app, /version !== previewVersion/);
+});

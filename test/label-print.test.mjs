@@ -12,7 +12,8 @@ function canvasFixture() {
   const pixels = new Uint8ClampedArray([0, 0, 0, 0, 127, 127, 127, 255, 128, 128, 128, 0, 255, 255, 255, 255]);
   const context = {
     fillRect: (...args) => calls.push(['fillRect', ...args]),
-    save() {}, restore() {}, beginPath() {}, clip() {},
+    save() {}, restore() {}, beginPath() {}, clip() {}, rotate() {}, roundRect() {}, stroke() {},
+    measureText(value) { return { width: value.length * Number.parseFloat(this.font.split(' ')[1]) * .6 }; },
     translate: (...args) => calls.push(['translate', ...args]),
     scale: (...args) => calls.push(['scale', ...args]),
     rect: (...args) => calls.push(['rect', ...args]),
@@ -163,6 +164,30 @@ test('failed transmission is not retried and print-end failures are surfaced alo
   await assert.rejects(printSelectedLabels(client, [drawer]), /Paper missing.*did not acknowledge print end/);
   assert.equal(pages, 1);
   assert.equal(endings, 1);
+});
+
+test('video boxes produce two portrait artworks on two 50x30 raster pages before starting the task', async t => {
+  browserStubs(t);
+  let pages = 0;
+  const client = {
+    ...connectedClient(),
+    protocol: {
+      newPrintTask(name, options) {
+        assert.equal(options.totalPages, 3);
+        return {
+          async printInit() {},
+          async printPage(image) { assert.equal(image.cols, 560); assert.equal(image.rows, 354); pages++; },
+          async waitForPageFinished() {},
+          async printEnd() { return true; }
+        };
+      },
+      async getPrintStatus() { return { page: 3, pagePrintProgress: 100, pageFeedProgress: 100 }; }
+    }
+  };
+  await printSelectedLabels(client, [drawer, { ...drawer, number: '315', title: 'Arduino Uno with cable', storageType: 'video_box' }]);
+  assert.equal(pages, 3);
+  client.protocol.newPrintTask = () => { throw new Error('A task must not start for overflowing labels'); };
+  await assert.rejects(printSelectedLabels(client, [{ ...drawer, storageType: 'video_box', title: 'x'.repeat(100) }]), /does not fit/);
 });
 
 test('local and Cloudflare builds serve a locally bundled print module', async () => {

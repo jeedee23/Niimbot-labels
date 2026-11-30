@@ -19,6 +19,7 @@ const staticFiles = new Map([
   ['/fonts/NotoSansMono-Bold.ttf', ['fonts/NotoSansMono-Bold.ttf', 'font/ttf']],
   ['/selection.js', ['selection.js', 'text/javascript; charset=utf-8']],
   ['/search.js', ['search.js', 'text/javascript; charset=utf-8']],
+  ['/storage.js', ['storage.js', 'text/javascript; charset=utf-8']],
   ['/keyboard.js', ['keyboard.js', 'text/javascript; charset=utf-8']],
   ['/printer-presence.js', ['printer-presence.js', 'text/javascript; charset=utf-8']],
   ['/photo-upload.js', ['photo-upload.js', 'text/javascript; charset=utf-8']],

@@ -1,6 +1,6 @@
-import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from 'pdf-lib';
+import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath, concatTransformationMatrix } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { labelContent, labelSize } from './label.js';
+import { labelContent, labelSize, labelLayouts } from './label.js';
 
 const mm = value => value * 72 / 25.4;
 
@@ -12,7 +12,7 @@ async function loadFont(name) {
 
 export async function createLabelsPdf(drawers, fontBytes) {
   if (!Array.isArray(drawers) || drawers.length === 0) throw new Error('Select at least one drawer to create labels.');
-  const labels = drawers.map(labelContent);
+  drawers.forEach(labelContent);
   const [regularBytes, boldBytes] = fontBytes || await Promise.all([
     loadFont('NotoSansMono-Regular'), loadFont('NotoSansMono-Bold')
   ]);
@@ -22,12 +22,16 @@ export async function createLabelsPdf(drawers, fontBytes) {
   const bold = await pdf.embedFont(boldBytes, { subset: true });
   const supported = new Set(regular.getCharacterSet());
   const boldSupported = new Set(bold.getCharacterSet());
+  const labels = drawers.flatMap(drawer => labelLayouts(drawer,
+    (value, size, weight) => (weight === 700 ? bold : regular).widthOfTextAtSize(value, mm(size)) / mm(1)));
   pdf.setTitle('Drawer labels');
   pdf.setCreator('Workshop drawer inventory');
   for (const label of labels) {
     const page = pdf.addPage([mm(labelSize.width), mm(labelSize.height)]);
     page.drawRectangle({ x: 0, y: 0, width: mm(50), height: mm(30), color: rgb(1, 1, 1) });
-    page.pushOperators(pushGraphicsState(), rectangle(mm(1.5), mm(1.5), mm(47), mm(27)), clip(), endPath());
+    page.pushOperators(pushGraphicsState());
+    if (label.height === 50) page.pushOperators(concatTransformationMatrix(0, -1, 1, 0, 0, mm(30)));
+    page.pushOperators(rectangle(mm(1.5), mm(1.5), mm(label.width - 3), mm(label.height - 3)), clip(), endPath());
     const text = (value, x, baseline, size, font, align = 'left') => {
       for (const character of value) {
         const code = character.codePointAt(0);
@@ -37,13 +41,17 @@ export async function createLabelsPdf(drawers, fontBytes) {
       }
       const width = font.widthOfTextAtSize(value, mm(size));
       const offset = align === 'center' ? width / 2 : align === 'right' ? width : 0;
-      page.drawText(value, { x: mm(x) - offset, y: mm(30 - baseline), size: mm(size), font, color: rgb(0, 0, 0) });
+      page.drawText(value, { x: mm(x) - offset, y: mm(label.height - baseline), size: mm(size), font, color: rgb(0, 0, 0) });
     };
-    page.drawRectangle({ x: mm(2), y: mm(19), width: mm(46), height: mm(9), borderColor: rgb(0, 0, 0), borderWidth: 0.25 });
-    label.title.forEach((line, index) => text(line, 25, 6 + index * 4, 4.233333, bold, 'center'));
-    label.description.forEach((line, index) => text(line, 2, 16 + index * 3, 2.8, regular));
-    text(label.number, 2, 28, 8.466667, bold);
-    text(label.position, 48, 27, 3, regular, 'right');
+    const border = label.border;
+    if (border.radius) {
+      const { width: w, height: h, radius: r } = border;
+      page.drawSvgPath(`M ${r} 0 H ${w - r} Q ${w} 0 ${w} ${r} V ${h - r} Q ${w} ${h} ${w - r} ${h} H ${r} Q 0 ${h} 0 ${h - r} V ${r} Q 0 0 ${r} 0 Z`, {
+        x: mm(border.x), y: mm(label.height - border.y), scale: mm(1), borderColor: rgb(0, 0, 0), borderWidth: 0.088194
+      });
+    } else page.drawRectangle({ x: mm(border.x), y: mm(label.height - border.y - border.height),
+      width: mm(border.width), height: mm(border.height), borderColor: rgb(0, 0, 0), borderWidth: 0.25 });
+    label.texts.forEach(item => text(item.value, item.x, item.y, item.size, item.weight === 700 ? bold : regular, item.align));
     page.pushOperators(popGraphicsState());
   }
   return pdf.save();

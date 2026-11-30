@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
 import { createWorker } from '../worker.mjs';
-import { contentFields, validateInventory } from '../lib/inventory-schema.mjs';
+import { contentFields, validateInventory, appendRemark } from '../lib/inventory-schema.mjs';
 
 const inventory = JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8'));
 const keys = await generateKeyPair('RS256');
@@ -111,8 +111,8 @@ const pngContent = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8
 
 const contentSnapshot = drawer => Object.fromEntries(contentFields.map(field => [field, structuredClone(drawer[field])]));
 const contentSwap = drawers => ({ updates: [
-  { number: '001', base: contentSnapshot(drawers[0]), changes: contentSnapshot(drawers[1]) },
-  { number: '002', base: contentSnapshot(drawers[1]), changes: contentSnapshot(drawers[0]) }
+  { number: '001', base: contentSnapshot(drawers[0]), changes: { ...contentSnapshot(drawers[1]), remark: appendRemark(drawers[1].remark, 'Swapped with 002') } },
+  { number: '002', base: contentSnapshot(drawers[1]), changes: { ...contentSnapshot(drawers[0]), remark: appendRemark(drawers[0].remark, 'Swapped with 001') } }
 ] });
 function sendContent(f, payload, requestOrigin = origin) {
   return f.worker.fetch(new Request(`${origin}/api/content`, {
@@ -133,7 +133,7 @@ test('hosted swap saves both drawers in one GitHub inventory commit', async () =
   assert.equal((await response.json()).drawers.length, 2);
   assert.deepEqual(contentSnapshot(f.remote()[0]), payload.updates[0].changes);
   assert.deepEqual(contentSnapshot(f.remote()[1]), payload.updates[1].changes);
-  assert.equal(validateInventory(f.remote()).length, 210);
+  assert.equal(validateInventory(f.remote()).length, 331);
   assert.equal(f.calls.filter(call => call.options.method === 'PUT').length, 1);
 });
 
@@ -175,6 +175,39 @@ test('hosted content endpoint rejects cross-origin edits before writing', async 
   const f = fixture();
   assert.equal((await sendContent(f, contentSwap(f.remote()), 'https://other.example')).status, 403);
   assert.equal(f.calls.length, 0);
+});
+
+test('hosted storage edit preserves content and persists synchronized type flags', async () => {
+  const f = fixture();
+  const before = contentSnapshot(f.remote()[330]);
+  const response = await f.patch({ base: { storageType: 'video_box' }, changes: { storageType: 'closed_plank' } }, { number: '331' });
+  assert.equal(response.status, 200);
+  assert.equal(f.remote()[330].is_closed_plank, true);
+  assert.equal(f.remote()[330].is_video_box, false);
+  assert.deepEqual(contentSnapshot(f.remote()[330]), before);
+  validateInventory(f.remote());
+});
+
+test('hosted reviewed copy saves source history and destination photo in one inventory commit', async () => {
+  const f = fixture();
+  const source = contentSnapshot(f.remote()[0]);
+  const copied = { ...source, photo: `images/drawer_001_${'a'.repeat(32)}.png` };
+  const response = await sendContent(f, {
+    operation: 'copy',
+    updates: [
+      { number: '002', base: contentSnapshot(f.remote()[1]), changes: { ...copied, title: 'Reviewed', remark: appendRemark(copied.remark, 'Copied from 001') } },
+      { number: '001', base: source, changes: { ...source, remark: appendRemark(source.remark, 'Copied to 002') } }
+    ],
+    image: { type: 'image/png', content: pngContent }
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).drawers.length, 2);
+  assert.equal(f.remote()[0].photo, source.photo);
+  assert.equal(f.remote()[0].remark, appendRemark(source.remark, 'Copied to 002'));
+  assert.equal(f.remote()[1].remark, appendRemark(copied.remark, 'Copied from 001'));
+  assert.equal(f.remote()[1].title, 'Reviewed');
+  assert.match(f.remote()[1].photo, /^images\/drawer_002_/);
+  assert.equal(f.calls.filter(call => call.options.method === 'PUT' && !call.url.includes('/html/')).length, 1);
 });
 
 test('hosted grouped image remains until its last drawer is replaced', async () => {
@@ -269,7 +302,7 @@ test('verified Access login reads current GitHub data instead of a deployed snap
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   const result = await response.json();
   assert.equal(result.readOnly, false);
-  assert.equal(result.drawers.length, 210);
+  assert.equal(result.drawers.length, 331);
   assert.equal(result.drawers[100].title, 'Latest repository title');
   assert.match(result.revision, /^[a-f0-9]{40}$/);
 });
@@ -448,7 +481,7 @@ test('default fetch uses Cloudflare-supported manual redirects', async () => {
     headers: { 'Cf-Access-Jwt-Assertion': validToken }
   }), env);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).drawers.length, 210);
+  assert.equal((await response.json()).drawers.length, 331);
   assert.equal(calls, 1);
 });
 

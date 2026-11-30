@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { createLabelsPdf } from '../html/label-pdf.js';
-import { labelContent } from '../html/label.js';
+import { labelContent, labelLayouts, fitLabelText } from '../html/label.js';
 
 const fonts = await Promise.all(['Regular', 'Bold'].map(weight =>
   readFile(new URL(`../html/fonts/NotoSansMono-${weight}.ttf`, import.meta.url))));
@@ -45,4 +45,33 @@ test('font download failures reject PDF creation instead of returning a broken d
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('whole-word fitting preserves words and manual breaks without truncation and rejects impossible text', () => {
+  const measure = (value, size) => [...value].length * size * .6;
+  const fit = fitLabelText('ARDUINO\nUNO WITH CABLE', { width: 24, height: 27, maximumSize: 4.5 }, measure, 'Title');
+  assert.equal(fit.lines.join(' ').replace(/\s+/g, ' '), 'ARDUINO UNO WITH CABLE');
+  assert.equal(fit.lines[0], 'ARDUINO');
+  assert.ok(fit.size >= 2.5);
+  assert.ok(fit.lines.every(line => measure(line, fit.size) <= 24));
+  assert.ok(fit.lines.length * fit.lineHeight <= 27);
+  assert.throws(() => fitLabelText('x'.repeat(100), { width: 24, height: 27, maximumSize: 4.5 }, measure, 'Title'), /nothing was truncated/);
+  assert.throws(() => fitLabelText('word '.repeat(100), { width: 24, height: 27, maximumSize: 4.5 }, measure, 'Title'), /minimum readable/);
+  const layouts = labelLayouts({ ...drawer, number: '315', storageType: 'video_box', title: 'ARDUINO UNO WITH CABLE' }, measure);
+  assert.equal(layouts.length, 2);
+  assert.equal(layouts[0].texts[0].value, '315');
+  assert.equal(layouts[0].width, 30);
+  assert.equal(layouts[0].height, 50);
+});
+
+test('mixed PDF selection generates one drawer page and two rotated video-box pages on the same stock', async () => {
+  const video = { ...drawer, number: '315', storageType: 'video_box', title: 'ARDUINO UNO WITH CABLE', description: 'Description\n0123456789\n0123456789' };
+  const document = await PDFDocument.load(await createLabelsPdf([drawer, video], fonts));
+  assert.equal(document.getPageCount(), 3);
+  for (const page of document.getPages()) {
+    assert.ok(Math.abs(page.getWidth() - 50 * 72 / 25.4) < 0.00001);
+    assert.ok(Math.abs(page.getHeight() - 30 * 72 / 25.4) < 0.00001);
+  }
+  await assert.rejects(createLabelsPdf([{ ...video, title: 'UNBREAKABLE'.repeat(30) }], fonts), /does not fit/);
+  await assert.rejects(createLabelsPdf([{ ...video, storageType: 'closet_drawer' }], fonts), /not been designed/);
 });

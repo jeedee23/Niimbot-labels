@@ -245,7 +245,7 @@ export function createWorker({ fetchGitHub = fetch, signingKeys } = {}) {
             const response = await githubRequest(config.endpoint, {
               method: 'PUT', headers: { ...config.headers, 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                message: `${updates.length === 2 ? 'Swap contents of drawers' : 'Paste content into drawer'} ${updates.map(update => update.number).join(' and ')}\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`,
+                message: `${payload.operation === 'copy' ? 'Copy content between drawers' : updates.length === 2 ? 'Swap contents of drawers' : 'Paste content into drawer'} ${updates.map(update => update.number).join(' and ')}\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`,
                 branch: env.GITHUB_BRANCH, sha: latest.sha,
                 content: encodeContent(`${JSON.stringify(latest.drawers, null, 2)}\n`)
               })

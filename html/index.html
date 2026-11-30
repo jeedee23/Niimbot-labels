@@ -58,6 +58,7 @@
       <section id="editor" class="editor" aria-labelledby="editor-heading" hidden>
         <div class="editor-toolbar">
           <h2 id="editor-heading">Edit drawer</h2>
+          <label class="preview-toggle"><input id="show-preview" type="checkbox"> Show preview</label>
           <button id="editor-save" type="button" class="primary" disabled>Save now</button>
           <button id="done-editing" type="button">Done</button>
         </div>
@@ -69,9 +70,15 @@
       <button id="new-photo" type="button" disabled>New image of this drawer</button>
       <input id="photo-file" class="sr-only" type="file" accept="image/png,image/jpeg" tabindex="-1">
       <p id="photo-status" role="status" aria-live="polite" hidden></p>
-      <a id="photo-link" target="_blank" rel="noopener" hidden>
-        <img id="photo" alt="" hidden>
-      </a>
+      <div class="photo-stage">
+        <a id="photo-link" target="_blank" rel="noopener" hidden>
+          <img id="photo" alt="" hidden>
+        </a>
+        <section id="label-preview" aria-label="Live label preview" hidden>
+          <p id="preview-status" role="status" aria-live="polite"></p>
+          <div id="preview-labels"></div>
+        </section>
+      </div>
       <p id="photo-message">The source photo will appear here.</p>
       <p id="source-label"></p>
       <p id="photo-name" class="hint"></p>

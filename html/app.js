@@ -1,4 +1,5 @@
 const fields = ['title', 'description', 'searchTag', 'remark'];
+const editFields = [...fields, 'storageType'];
 const delay = 10000;
 const elements = Object.fromEntries([
   'drawers', 'search', 'count', 'status', 'save', 'reload', 'export', 'empty',
@@ -8,6 +9,7 @@ const elements = Object.fromEntries([
   'selected', 'source-label', 'photo', 'photo-link', 'photo-message', 'photo-name',
   'new-photo', 'photo-file', 'photo-status',
   'copy-content', 'clear-copy', 'swap-content', 'cancel-swap', 'content-status',
+  'show-preview', 'label-preview', 'preview-status', 'preview-labels',
   'make-label', 'label-status', 'selection-count', 'clear-selection', 'select-visible',
   'connect-printer', 'print-labels', 'disconnect-printer', 'printer-status', 'printer-presence'
 ].map(id => [id, document.getElementById(id)]));
@@ -30,7 +32,7 @@ let copiedContent = null;
 let swapNumber = null;
 let contentDraft = null;
 let contentBusy = false;
-let contentTimer = null;
+let previewVersion = 0;
 const serialSupported = window.isSecureContext && typeof navigator.serial?.requestPort === 'function';
 const printerPresence = serialSupported ? monitorPrinterPresence(navigator.serial, count => {
   elements['printer-presence'].textContent = count ?
@@ -188,7 +190,7 @@ elements['print-labels'].addEventListener('click', async () => {
     const { printSelectedLabels } = await import('./label-print.bundle.js');
     printAttempted = true;
     await printSelectedLabels(printerClient, selected, printerStatus);
-    printerStatus(`Printer confirmed completion of ${selected.length} label(s). Check size, orientation and alignment before printing more.`);
+    printerStatus(`Printer confirmed completion of ${selected.reduce((count, drawer) => count + labelCount(drawer), 0)} label(s). Check size, orientation and alignment before printing more.`);
   } catch (error) {
     console.error('Label printing failed:', error);
     printerStatus(`Printing failed: ${error.message} ${printAttempted ? 'Some labels may already have printed. Check the printer before retrying;' : 'No labels were sent;'} there is no automatic retry.`, true);
@@ -212,8 +214,42 @@ function updateRow(drawer) {
   const row = rows.get(drawer.number);
   row.title.textContent = drawer.title;
   row.description.textContent = drawer.description;
-  row.selectButton.setAttribute('aria-label', `Drawer ${drawer.number}, ${drawer.title}, position ${drawer.position}`);
+  row.storage.textContent = storageTypes.find(type => type.value === drawer.storageType).label;
+  row.selectButton.setAttribute('aria-label', `Drawer ${drawer.number}, ${drawer.title}, position ${drawer.position}, ${row.storage.textContent}`);
+  if (editorNumber === drawer.number) void updatePreview();
 }
+
+async function updatePreview() {
+  const version = ++previewVersion;
+  const visible = Boolean(editorNumber && elements['show-preview'].checked && selectedNumbers.size === 1);
+  elements['label-preview'].hidden = !visible;
+  if (!visible) {
+    elements['preview-labels'].replaceChildren();
+    return;
+  }
+  const drawer = clone(drawers.find(item => item.number === editorNumber));
+  elements['preview-labels'].replaceChildren();
+  elements['preview-status'].textContent = 'Preparing preview...';
+  elements['preview-status'].classList.remove('error');
+  try {
+    const { renderPreviewCanvases } = await import('./label-print.bundle.js');
+    const canvases = await renderPreviewCanvases(drawer);
+    if (version !== previewVersion) return;
+    canvases.forEach((canvas, index) => {
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `Drawer ${drawer.number}, label ${index + 1} of ${canvases.length}`);
+    });
+    elements['preview-labels'].classList.toggle('pair', canvases.length === 2);
+    elements['preview-labels'].replaceChildren(...canvases);
+    elements['preview-status'].textContent = `${canvases.length} label${canvases.length === 1 ? '' : 's'} · 50 × 30 mm${drawer.storageType === 'video_box' ? ' · portrait · text fits' : ''}`;
+  } catch (error) {
+    if (version !== previewVersion) return;
+    console.error('Label preview failed:', error);
+    elements['preview-status'].textContent = `Preview unavailable: ${error.message}`;
+    elements['preview-status'].classList.add('error');
+  }
+}
+elements['show-preview'].addEventListener('change', () => { void updatePreview(); });
 
 function clone(value) {
   return Array.isArray(value) ? [...value] : value;
@@ -253,7 +289,7 @@ function updateStatus() {
     status('Preparing or saving drawer content...');
   } else if (contentDraft) {
     status(contentDraft.failed ? 'Content save failed. Draft retained; check the content error before retrying.' :
-      'Pasted content is unsaved. Saving after 10 seconds without typing, including search.', contentDraft.failed);
+      'Pasted content is unsaved. Review it in Edit and choose Save now if you are sure.', contentDraft.failed);
   } else if (inFlight.size) {
     status(`Saving ${inFlight.size} drawer(s)...`);
   } else if (pending.size) {
@@ -287,15 +323,24 @@ document.addEventListener('input', event => {
   for (const number of pending.keys()) {
     if (!failures.has(number)) schedule(number);
   }
-  if (contentDraft && !contentDraft.failed && !contentBusy) scheduleContent();
 });
 
 function edit(drawer, field, value) {
-  if (!canEdit() || contentBusy || contentDraft?.updates.some(update => update.number === drawer.number)) {
+  const transfer = contentDraft?.updates.find(update => update.number === drawer.number);
+  if (!canEdit() || contentBusy || (transfer && (!contentDraft.review || transfer !== contentDraft.updates[0]))) {
     rows.get(drawer.number).inputs[field].value = field === 'searchTag' ? drawer[field].join(',') : drawer[field];
     status('This inventory is read-only or reloading. No edit was saved.', true);
     return;
   }
+  if (transfer) {
+    drawer[field] = clone(value);
+    transfer.changes[field] = clone(value);
+    updateRow(drawer);
+    if (selectedNumber === drawer.number) elements.selected.textContent = `${drawer.number} · ${drawer.position} · ${drawer.title}`;
+    updateStatus();
+    return;
+  }
+  if (field === 'storageType') Object.assign(drawer, storageFlags(value));
   const changes = pending.get(drawer.number) || new Map();
   const existing = changes.get(field);
   const base = existing ? existing.base : clone(drawer[field]);
@@ -349,9 +394,10 @@ async function saveDrawer(number) {
       }
     }
     // Merge other clients' changes only into untouched fields; never replace an active draft.
-    for (const field of fields) {
+    for (const field of editFields) {
       if (!current?.has(field)) {
         drawer[field] = clone(result.drawer[field]);
+        if (field === 'storageType') Object.assign(drawer, storageFlags(drawer.storageType));
         const value = field === 'searchTag' ? drawer[field].join(',') : drawer[field];
         if (rows.get(number).inputs[field].value !== value) rows.get(number).inputs[field].value = value;
       }
@@ -384,7 +430,7 @@ function updateContentControls() {
   const number = selectedNumbers.size === 1 ? [...selectedNumbers][0] : null;
   const blocked = !canEdit() || photoUploading || contentBusy || Boolean(contentDraft);
   elements['copy-content'].textContent = copiedContent ? 'Paste content' : 'Copy content';
-  elements['copy-content'].disabled = blocked || !number;
+  elements['copy-content'].disabled = blocked || !number || copiedContent?.number === number;
   elements['clear-copy'].hidden = !copiedContent;
   elements['clear-copy'].disabled = contentBusy;
   elements['swap-content'].textContent = swapNumber ? `Swap with ${swapNumber}` : 'Swap content';
@@ -393,26 +439,26 @@ function updateContentControls() {
   elements['cancel-swap'].disabled = contentBusy;
   for (const [rowNumber, row] of rows) {
     for (const input of Object.values(row.inputs)) {
-      input.readOnly = !canEdit() || contentBusy || Boolean(contentDraft?.updates.some(update => update.number === rowNumber));
+      if (input instanceof HTMLSelectElement) {
+        input.disabled = !canEdit() || contentBusy || Boolean(contentDraft);
+        continue;
+      }
+      input.readOnly = !canEdit() || contentBusy ||
+        Boolean(contentDraft?.updates.some((update, index) => update.number === rowNumber && (!contentDraft.review || index !== 0)));
     }
   }
 }
 
-function scheduleContent() {
-  clearTimeout(contentTimer);
-  contentTimer = setTimeout(() => { contentTimer = null; void saveContent(); }, delay);
-}
-
 async function saveContent() {
   if (!contentDraft || contentBusy || !canEdit()) return;
-  clearTimeout(contentTimer);
-  contentTimer = null;
+  if (contentDraft.review && !confirm(`Save the reviewed content into drawer ${contentDraft.updates[0].number}? Only save if you are sure.`)) return;
   contentBusy = true;
   updateStatus();
   try {
     const result = await api('/api/content', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ updates: contentDraft.updates, ...(contentDraft.image ? { image: contentDraft.image } : {}) })
+      body: JSON.stringify({ updates: contentDraft.updates, ...(contentDraft.review ? { operation: 'copy' } : {}),
+        ...(contentDraft.image ? { image: contentDraft.image } : {}) })
     });
     for (const saved of result.drawers) {
       const drawer = drawers.find(item => item.number === saved.number);
@@ -437,6 +483,12 @@ function refreshContent(drawer) {
     field === 'searchTag' ? drawer[field].join(',') : drawer[field];
   updateRow(drawer);
   if (selectedNumber === drawer.number) select(drawer);
+}
+
+function withRemark(remark, note) {
+  const result = `${remark}${remark && !remark.endsWith('\n') ? '\n' : ''}${note}`;
+  if (result.length > 20000) throw new Error('The remark is too long to add the operation history.');
+  return result;
 }
 
 async function prepareContent(numbers) {
@@ -469,13 +521,25 @@ elements['copy-content'].addEventListener('click', async () => {
   if (copiedContent) {
     if (!confirm(`Replace drawer ${number}'s content with the copied content from drawer ${copiedContent.number}?`)) return;
     try {
-      await prepareContent([number]);
+      await prepareContent([number, copiedContent.number]);
+      const source = drawers.find(item => item.number === copiedContent.number);
       const changes = clone(copiedContent.content);
-      contentDraft = { updates: [{ number, base: contentSnapshot(drawer), changes }], image: copiedContent.image, failed: false };
+      changes.remark = withRemark(changes.remark, `Copied from ${source.number}`);
+      const sourceBase = contentSnapshot(source);
+      const sourceChanges = clone(sourceBase);
+      sourceChanges.remark = withRemark(sourceChanges.remark, `Copied to ${number}`);
+      contentDraft = { updates: [
+        { number, base: contentSnapshot(drawer), changes },
+        { number: source.number, base: sourceBase, changes: sourceChanges }
+      ], image: copiedContent.image, failed: false, review: true };
       for (const field of [...fields, 'photo']) drawer[field] = clone(changes[field]);
+      source.remark = sourceChanges.remark;
+      refreshContent(source);
       refreshContent(drawer);
-      contentStatus(`Content pasted into ${number}. Saving after 10 seconds without typing.`);
-      scheduleContent();
+      contentBusy = false;
+      openEditor(number);
+      contentStatus(`Content pasted into ${number}. Review and edit it, then Save now if you are sure.`);
+      alert('Review the pasted content. Save if you are sure.\n\nNothing is saved automatically.');
     } catch (error) {
       contentStatus(`Could not paste: ${error.message}`, true);
     } finally {
@@ -535,13 +599,17 @@ elements['swap-content'].addEventListener('click', async () => {
     const second = drawers.find(item => item.number === number);
     const firstContent = contentSnapshot(first);
     const secondContent = contentSnapshot(second);
+    const firstChanges = clone(secondContent);
+    const secondChanges = clone(firstContent);
+    firstChanges.remark = withRemark(firstChanges.remark, `Swapped with ${number}`);
+    secondChanges.remark = withRemark(secondChanges.remark, `Swapped with ${source}`);
     contentDraft = { updates: [
-      { number: source, base: firstContent, changes: secondContent },
-      { number, base: secondContent, changes: firstContent }
+      { number: source, base: firstContent, changes: firstChanges },
+      { number, base: secondContent, changes: secondChanges }
     ], failed: false };
     for (const field of [...fields, 'photo']) {
-      first[field] = clone(secondContent[field]);
-      second[field] = clone(firstContent[field]);
+      first[field] = clone(firstChanges[field]);
+      second[field] = clone(secondChanges[field]);
     }
     refreshContent(first);
     refreshContent(second);
@@ -674,7 +742,26 @@ function render() {
       input.addEventListener('input', () => edit(drawer, field, field === 'searchTag' ? (input.value === '' ? [] : input.value.split(',')) : input.value));
       inputs[field] = input;
     }
-    rows.set(drawer.number, { element: tr, status: rowStatus, inputs, checkbox, selectButton, title, description });
+    const storage = document.createElement('span');
+    storage.className = 'drawer-storage';
+    selectButton.append(storage);
+    const storageInput = document.createElement('select');
+    storageInput.dataset.field = 'storageType';
+    storageInput.setAttribute('aria-label', `Storage type for drawer ${drawer.number}`);
+    for (const type of storageTypes) {
+      const option = document.createElement('option');
+      option.value = type.value;
+      option.textContent = type.label;
+      storageInput.append(option);
+    }
+    storageInput.value = drawer.storageType;
+    storageInput.addEventListener('change', () => {
+      edit(drawer, 'storageType', storageInput.value);
+      Object.assign(drawer, storageFlags(drawer.storageType));
+      filter();
+    });
+    inputs.storageType = storageInput;
+    rows.set(drawer.number, { element: tr, status: rowStatus, inputs, checkbox, selectButton, title, description, storage });
     updateRow(drawer);
     fragment.append(tr);
   }
@@ -705,6 +792,7 @@ elements['search-form'].addEventListener('submit', event => {
 
 function closeEditor() {
   editorNumber = null;
+  void updatePreview();
   elements.editor.hidden = true;
   elements.results.hidden = false;
   elements['editor-fields'].replaceChildren();
@@ -712,18 +800,19 @@ function closeEditor() {
   else keyboard.focusTarget(elements.search);
 }
 
-elements['edit-drawer'].addEventListener('click', () => {
+function openEditor(number) {
   if (!canEdit() || selectedNumbers.size !== 1) return;
-  editorNumber = [...selectedNumbers][0];
+  editorNumber = number;
   const drawer = drawers.find(item => item.number === editorNumber);
   select(drawer);
   elements['editor-heading'].textContent = `Edit ${drawer.number}`;
   elements['editor-fields'].replaceChildren();
-  for (const field of fields) {
+  for (const field of editFields) {
     const label = document.createElement('label');
     label.className = 'editor-field';
     const caption = document.createElement('span');
-    caption.textContent = field === 'searchTag' ? 'Tags (comma-separated)' : field[0].toUpperCase() + field.slice(1);
+    caption.textContent = field === 'storageType' ? 'Type of storage' :
+      field === 'searchTag' ? 'Tags (comma-separated)' : field[0].toUpperCase() + field.slice(1);
     const input = rows.get(editorNumber).inputs[field];
     input.readOnly = false;
     label.append(caption, input);
@@ -732,8 +821,10 @@ elements['edit-drawer'].addEventListener('click', () => {
   elements.results.hidden = true;
   elements.editor.hidden = false;
   updateStatus();
+  void updatePreview();
   keyboard.focusTarget(rows.get(editorNumber).inputs.title);
-});
+}
+elements['edit-drawer'].addEventListener('click', () => openEditor([...selectedNumbers][0]));
 elements['done-editing'].addEventListener('click', () => {
   closeEditor();
   filter();
@@ -830,7 +921,7 @@ elements['make-label'].addEventListener('click', async () => {
     const pdf = await createLabelsPdf(selected);
     download(pdf, 'application/pdf', 'labels.pdf');
     elements['label-status'].classList.remove('error');
-    elements['label-status'].textContent = `Created labels.pdf: ${selected.length} page(s), one 50 x 30 mm label per drawer, in inventory order. Print at Actual size (100%).`;
+    elements['label-status'].textContent = `Created labels.pdf: ${selected.reduce((count, drawer) => count + labelCount(drawer), 0)} page(s), 50 x 30 mm labels in inventory order (two per video box). Print at Actual size (100%).`;
   } catch (error) {
     elements['label-status'].classList.add('error');
     elements['label-status'].textContent = `Could not create labels.pdf: ${error.message}`;
@@ -857,8 +948,6 @@ elements.reload.addEventListener('click', async () => {
   for (const row of rows.values()) for (const input of Object.values(row.inputs)) input.disabled = true;
   try {
     const result = await api('/api/drawers');
-    clearTimeout(contentTimer);
-    contentTimer = null;
     contentDraft = null;
     elements['content-status'].hidden = true;
     for (const timer of timers.values()) clearTimeout(timer);
@@ -885,7 +974,6 @@ elements.reload.addEventListener('click', async () => {
     elements.search.disabled = drawers.length === 0;
     for (const row of rows.values()) for (const input of Object.values(row.inputs)) input.disabled = false;
     updateContentControls();
-    if (contentDraft && !contentDraft.failed) scheduleContent();
   }
 });
 elements.export.addEventListener('click', () => {
@@ -983,3 +1071,5 @@ import { selectNumbers } from './selection.js';
 import { createDrawerFilter } from './search.js';
 import { createKeyboard } from './keyboard.js';
 import { monitorPrinterPresence, isPrinterPort, printerUsbFilter } from './printer-presence.js';
+import { storageTypes, storageFlags } from './storage.js';
+import { labelCount } from './label.js';

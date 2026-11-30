@@ -39,9 +39,9 @@ async function fixture(t) {
   };
 }
 
-test('inventory contains every drawer 001-210 in its exact five-column position', async () => {
+test('inventory contains every location 001-331 in its exact five-column position', async () => {
   const drawers = validateInventory(JSON.parse(await readFile(inventoryPath, 'utf8')));
-  assert.equal(drawers.length, 210);
+  assert.equal(drawers.length, 331);
   assert.equal(drawers[34].position, 'L7/5');
   assert.equal(drawers[35].position, 'L8/1');
   assert.equal(drawers[100].position, 'L21/1');
@@ -61,7 +61,7 @@ test('originals are retained and current photo references have display assets', 
     assert.ok(photos.some(name => path === `images/${name}`) || drawerPhotoPattern.test(path));
     await access(join(htmlPath, path));
   }
-  for (const drawer of drawers.slice(35)) {
+  for (const drawer of drawers.slice(35, 210)) {
     assert.ok(drawer.photo);
     await access(join(htmlPath, drawer.photo));
   }
@@ -106,6 +106,18 @@ test('API persists exact spaces, newlines and tags to disk', async t => {
   assert.equal(disk[100].sourceLabel, old.sourceLabel);
   assert.deepEqual(await readdir(f.directory), ['drawers.json']);
   assert.equal((await createInventoryStore(f.path).read())[100].title, changes.title);
+});
+
+test('API persists storage type and all five boolean flags together', async t => {
+  const f = await fixture(t);
+  const old = (await f.get())[330];
+  const response = await f.patch('331', { storageType: old.storageType }, { storageType: 'closet_drawer' });
+  assert.equal(response.status, 200);
+  const saved = (await response.json()).drawer;
+  assert.equal(saved.storageType, 'closet_drawer');
+  assert.equal(saved.is_closet_drawer, true);
+  for (const field of ['is_mini125', 'is_long_drawer_250', 'is_video_box', 'is_closed_plank']) assert.equal(saved[field], false);
+  assert.equal(JSON.parse(await readFile(f.path, 'utf8'))[330].is_closet_drawer, true);
 });
 
 test('same-field concurrent edits conflict without overwriting saved work', async t => {
@@ -227,6 +239,6 @@ test('static files and photos are served but repository files are not exposed', 
 test('invalid on-disk inventory is rejected rather than replaced with a default', async t => {
   const f = await fixture(t);
   await writeFile(f.path, '[]\n');
-  await assert.rejects(createInventoryStore(f.path).read(), /exactly 210/);
+  await assert.rejects(createInventoryStore(f.path).read(), /exactly 331/);
   assert.equal(await readFile(f.path, 'utf8'), '[]\n');
 });
