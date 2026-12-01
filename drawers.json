@@ -1470,7 +1470,7 @@
     "number": "080",
     "title": "PERSLUCHT 3 MM",
     "description": "Persluchtslang 3 mm",
-    "remark": "Opschrift: PERSLUCHT 3 MM\nCopied to 165",
+    "remark": "Opschrift: PERSLUCHT 3 MM\nCopied to 165\nCopied to 170",
     "searchTag": [
       "PERSLUCHT",
       "3",
@@ -3213,14 +3213,16 @@
   {
     "position": "L34/5",
     "number": "170",
-    "title": "PERSLUCHT",
-    "description": "PERSLUCHT",
-    "remark": "Onderste opschrift deels buiten beeld; maat te controleren",
+    "title": "PERSLUCHT 3 MM",
+    "description": "Persluchtslang 3 mm",
+    "remark": "Opschrift: PERSLUCHT 3 MM\nCopied from 080",
     "searchTag": [
-      "PERSLUCHT"
+      "PERSLUCHT",
+      "3",
+      "MM"
     ],
     "sourceLabel": "PERSLUCHT",
-    "photo": "images/MVIMG_20261028_141250.jpg",
+    "photo": "images/drawer_170_dc1aeed9d22c4ed3b39c07ae535b1427.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
