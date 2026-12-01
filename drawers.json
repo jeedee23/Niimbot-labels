@@ -898,7 +898,7 @@
     "number": "050",
     "title": "MINI GEAR",
     "description": "Mini-gear motoren dc",
-    "remark": "Opschrift: MINI GEAR",
+    "remark": "Opschrift: MINI GEAR\nCopied to 055",
     "searchTag": [
       "MINI",
       "GEAR"
@@ -987,16 +987,15 @@
   {
     "position": "L11/5",
     "number": "055",
-    "title": "POT VLE 25M",
-    "description": "POT VLE 25M",
-    "remark": "Opschrift en waarde te controleren; vermoedelijk potmeter",
+    "title": "MINI GEAR",
+    "description": "Mini-gear motoren dc",
+    "remark": "Opschrift: MINI GEAR\nCopied from 050",
     "searchTag": [
-      "POT",
-      "VLE",
-      "25M"
+      "MINI",
+      "GEAR"
     ],
     "sourceLabel": "POT VLE 25M",
-    "photo": "images/MVIMG_20261028_141209.jpg",
+    "photo": "images/drawer_055_c392d86535434258b3bdbf31b969e1f5.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
