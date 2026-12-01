@@ -749,7 +749,7 @@
     "number": "042",
     "title": "BANANA STEKKERS",
     "description": "Banaanstekkers",
-    "remark": "Opschrift: BANANA STEKKERS",
+    "remark": "Opschrift: BANANA STEKKERS\nCopied to 043",
     "searchTag": [
       "BANANA",
       "STEKKERS"
@@ -766,15 +766,15 @@
   {
     "position": "L9/3",
     "number": "043",
-    "title": "DICHTING D-100",
-    "description": "DICHTING D-100",
-    "remark": "Code na DICHTING niet betrouwbaar leesbaar",
+    "title": "BANANA STEKKERS",
+    "description": "Banaanstekkers",
+    "remark": "Opschrift: BANANA STEKKERS\nCopied from 042",
     "searchTag": [
-      "DICHTING",
-      "D-00"
+      "BANANA",
+      "STEKKERS"
     ],
     "sourceLabel": "DICHTING D-00",
-    "photo": "images/MVIMG_20261028_141215.jpg",
+    "photo": "images/drawer_043_4b4f1d2cb6e848cba98fe98da33030bf.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
