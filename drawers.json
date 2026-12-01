@@ -1470,7 +1470,7 @@
     "number": "080",
     "title": "PERSLUCHT 3 MM",
     "description": "Persluchtslang 3 mm",
-    "remark": "Opschrift: PERSLUCHT 3 MM",
+    "remark": "Opschrift: PERSLUCHT 3 MM\nCopied to 165",
     "searchTag": [
       "PERSLUCHT",
       "3",
@@ -3118,16 +3118,16 @@
   {
     "position": "L33/5",
     "number": "165",
-    "title": "MINI PS SCHR",
-    "description": "MINI PS SCHR",
-    "remark": "Afkortingen PS SCHR niet volledig betrouwbaar leesbaar; te controleren",
+    "title": "PERSLUCHT 3 MM",
+    "description": "Persluchtslang 3 mm",
+    "remark": "Opschrift: PERSLUCHT 3 MM\nCopied from 080",
     "searchTag": [
-      "MINI",
-      "PS",
-      "SCHR"
+      "PERSLUCHT",
+      "3",
+      "MM"
     ],
     "sourceLabel": "MINI PS SCHR",
-    "photo": "images/MVIMG_20261028_141250.jpg",
+    "photo": "images/drawer_165_2196d44829da4ae49fce53c59a7c19b8.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
