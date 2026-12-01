@@ -2982,15 +2982,11 @@
   {
     "position": "L32/3",
     "number": "158",
-    "title": "NOZZLES 0.1 0.2 0.3 0.4",
-    "description": "NOZZLES 0.1 0.2 0.3 0.4",
-    "remark": "Opschrift: NOZZLES 0.1 0.2 0.3 0.4",
+    "title": "ONBEKEND",
+    "description": "Geen leesbaar opschrift; inhoud te controleren",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 159",
     "searchTag": [
-      "NOZZLES",
-      "0.1",
-      "0.2",
-      "0.3",
-      "0.4"
+      "te controleren"
     ],
     "sourceLabel": "NOZZLES 0.1 0.2 0.3 0.4",
     "photo": "images/MVIMG_20261028_141250.jpg",
@@ -3004,11 +3000,15 @@
   {
     "position": "L32/4",
     "number": "159",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "title": "NOZZLES 0.1 0.2 0.3 0.4",
+    "description": "NOZZLES 0.1 0.2 0.3 0.4",
+    "remark": "Opschrift: NOZZLES 0.1 0.2 0.3 0.4\nSwapped with 158",
     "searchTag": [
-      "te controleren"
+      "NOZZLES",
+      "0.1",
+      "0.2",
+      "0.3",
+      "0.4"
     ],
     "sourceLabel": "",
     "photo": "images/MVIMG_20261028_141250.jpg",
