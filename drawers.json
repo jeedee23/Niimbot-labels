@@ -1394,7 +1394,7 @@
     "number": "076",
     "title": "Klemmenrij, soldeer, push and screw",
     "description": "klemmen push solderen en schroeven",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "remark": "Geen leesbaar label; inhoud te controleren\nCopied to 169",
     "searchTag": [
       "te controleren"
     ],
@@ -3195,14 +3195,14 @@
   {
     "position": "L34/4",
     "number": "169",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; printplaat zichtbaar, inhoud te controleren",
+    "title": "Klemmenrij, soldeer, push ",
+    "description": "klemmen push solderen ",
+    "remark": "Geen leesbaar label; inhoud te controleren\nCopied from 076",
     "searchTag": [
       "te controleren"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141250.jpg",
+    "photo": "images/drawer_169_458fb1c7b0274dfe8c58cd06ef68c0a8.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
