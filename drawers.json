@@ -840,13 +840,11 @@
   {
     "position": "L10/2",
     "number": "047",
-    "title": "STAAL KABEL VERB",
-    "description": "STAAL KABEL VERB",
+    "title": "FREZEN METAAL D4 HS",
+    "description": "FREZEN METAAL D4 HS",
     "remark": "Afkorting VERB te controleren",
     "searchTag": [
-      "STAAL",
-      "KABEL",
-      "VERB"
+      "FREZEN METAAL D4 HS"
     ],
     "sourceLabel": "STAAL KABEL VERB",
     "photo": "images/MVIMG_20261028_141215.jpg",
