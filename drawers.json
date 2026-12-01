@@ -5644,10 +5644,10 @@
     "searchTag": [],
     "sourceLabel": null,
     "photo": null,
-    "storageType": "video_box",
+    "storageType": "long250",
     "is_mini125": false,
-    "is_long_drawer_250": false,
-    "is_video_box": true,
+    "is_long_drawer_250": true,
+    "is_video_box": false,
     "is_closet_drawer": false,
     "is_closed_plank": false
   },
