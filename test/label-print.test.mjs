@@ -53,6 +53,13 @@ test('printing rejects empty selection, disconnected devices, wrong models and i
   await assert.rejects(printSelectedLabels(null, [drawer]), /Connect the USB/);
 });
 
+test('video raster has no frame while mini drawer raster retains its title frame', () => {
+  const fixture = canvasFixture();
+  renderLabelCanvas({ ...drawer, storageType: 'video_box', title: 'Arduino Uno' }, fixture.canvas);
+  assert.ok(!fixture.calls.some(call => call[0] === 'strokeRect'));
+  assert.ok(fixture.calls.some(call => call[0] === 'text' && call[1] === 'ARDUINO'));
+});
+
 test('completion waits for both printing and feed, without overlapping polls', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const statuses = [

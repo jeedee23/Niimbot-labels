@@ -47,20 +47,19 @@ export function labelLayouts(drawer, measure) {
   }
   const fit = (value, area, field, weight = 400) =>
     fitLabelText(value, area, (word, size) => measure(word, size, weight), `Drawer ${drawer.number} ${field}`);
-  const title = fit(drawer.title, { width: 24, height: 27, maximumSize: 4.5 }, 'title');
+  const title = fit(drawer.title.toUpperCase(), { width: 24, height: 27, maximumSize: 4.5 }, 'title', 700);
   const description = fit(drawer.description, { width: 24, height: 36, maximumSize: 4 }, 'description');
   const number = fit(drawer.number, { width: 24, height: 15, maximumSize: 12, minimumSize: 8 }, 'number', 700);
-  const border = { x: 1.7, y: 1.7, width: 26.6, height: 46.6, radius: 4 };
   return [
     {
-      number: drawer.number, width: 30, height: 50, border,
+      number: drawer.number, width: 30, height: 50, border: null,
       texts: [
         text(drawer.number, 15, 3 + number.size, number.size, 700, 'center'),
-        ...title.lines.map((line, index) => text(line, 3, 20 + title.size + index * title.lineHeight, title.size))
+        ...title.lines.map((line, index) => text(line, 3, 20 + title.size + index * title.lineHeight, title.size, 700))
       ]
     },
     {
-      number: drawer.number, width: 30, height: 50, border,
+      number: drawer.number, width: 30, height: 50, border: null,
       texts: description.lines.map((line, index) => text(line, 3, 6 + description.size + index * description.lineHeight, description.size))
     }
   ];

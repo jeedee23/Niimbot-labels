@@ -52,11 +52,11 @@ export function renderLabelCanvas(drawer, canvas = document.createElement('canva
   context.fillStyle = '#000';
   context.strokeStyle = '#000';
   context.lineWidth = 0.088194;
-  if (label.border.radius) {
+  if (label.border?.radius) {
     context.beginPath();
     context.roundRect(label.border.x, label.border.y, label.border.width, label.border.height, label.border.radius);
     context.stroke();
-  } else context.strokeRect(label.border.x, label.border.y, label.border.width, label.border.height);
+  } else if (label.border) context.strokeRect(label.border.x, label.border.y, label.border.width, label.border.height);
   const text = (value, x, y, size, weight = 400, align = 'left') => {
     context.font = `${weight} ${size}px ${fontFamily}`;
     context.textAlign = align;

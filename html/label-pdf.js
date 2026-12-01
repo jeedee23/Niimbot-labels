@@ -44,12 +44,12 @@ export async function createLabelsPdf(drawers, fontBytes) {
       page.drawText(value, { x: mm(x) - offset, y: mm(label.height - baseline), size: mm(size), font, color: rgb(0, 0, 0) });
     };
     const border = label.border;
-    if (border.radius) {
+    if (border?.radius) {
       const { width: w, height: h, radius: r } = border;
       page.drawSvgPath(`M ${r} 0 H ${w - r} Q ${w} 0 ${w} ${r} V ${h - r} Q ${w} ${h} ${w - r} ${h} H ${r} Q 0 ${h} 0 ${h - r} V ${r} Q 0 0 ${r} 0 Z`, {
         x: mm(border.x), y: mm(label.height - border.y), scale: mm(1), borderColor: rgb(0, 0, 0), borderWidth: 0.088194
       });
-    } else page.drawRectangle({ x: mm(border.x), y: mm(label.height - border.y - border.height),
+    } else if (border) page.drawRectangle({ x: mm(border.x), y: mm(label.height - border.y - border.height),
       width: mm(border.width), height: mm(border.height), borderColor: rgb(0, 0, 0), borderWidth: 0.25 });
     label.texts.forEach(item => text(item.value, item.x, item.y, item.size, item.weight === 700 ? bold : regular, item.align));
     page.pushOperators(popGraphicsState());

@@ -75,3 +75,20 @@ test('mixed PDF selection generates one drawer page and two rotated video-box pa
   await assert.rejects(createLabelsPdf([{ ...video, title: 'UNBREAKABLE'.repeat(30) }], fonts), /does not fit/);
   await assert.rejects(createLabelsPdf([{ ...video, storageType: 'closet_drawer' }], fonts), /not been designed/);
 });
+
+test('video labels use a bold uppercase title, regular original-case description and no frames', () => {
+  const record = { ...drawer, storageType: 'video_box', title: 'Arduino Uno', description: 'Cable Included' };
+  const measurements = [];
+  const layouts = labelLayouts(record, (value, size, weight) => {
+    measurements.push({ value, weight });
+    return value.length * size * .6;
+  });
+  assert.ok(layouts.every(layout => layout.border === null));
+  assert.ok(layouts[0].texts.every(item => item.weight === 700));
+  assert.equal(layouts[0].texts.slice(1).map(item => item.value).join(' '), 'ARDUINO UNO');
+  assert.ok(layouts[1].texts.every(item => item.weight === 400));
+  assert.equal(layouts[1].texts.map(item => item.value).join(' '), 'Cable Included');
+  assert.ok(measurements.some(item => item.value === 'ARDUINO' && item.weight === 700));
+  assert.equal(record.title, 'Arduino Uno');
+  assert.ok(labelLayouts(drawer, () => 0)[0].border);
+});
