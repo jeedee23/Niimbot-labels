@@ -1978,11 +1978,10 @@
     "position": "L22/1",
     "number": "106",
     "title": "ESP 8266 4MB WIFI",
-    "description": "ESP 8CH",
+    "description": "ESP 8266 4MB WIFI",
     "remark": "Eerste woord lijkt ESP; te controleren",
     "searchTag": [
-      "ESP",
-      "8CH"
+      "ESP 8266 4MB WIFI"
     ],
     "sourceLabel": "ESP 8CH",
     "photo": "images/MVIMG_20261028_141322.jpg",
