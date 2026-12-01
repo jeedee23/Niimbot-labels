@@ -3587,11 +3587,11 @@
   {
     "position": "L38/5",
     "number": "190",
-    "title": "5V",
-    "description": "5V",
-    "remark": "Alleen 5V betrouwbaar leesbaar; verdere tekst te controleren",
+    "title": "vrijloop lager (lager één kant)",
+    "description": "vrijloop lager (lager één kant)",
+    "remark": "",
     "searchTag": [
-      "5V"
+      "vrijloop lager (lager één kant)"
     ],
     "sourceLabel": "5V",
     "photo": "images/MVIMG_20261028_141242.jpg",
