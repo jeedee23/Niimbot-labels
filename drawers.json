@@ -1465,13 +1465,11 @@
   {
     "position": "L16/5",
     "number": "080",
-    "title": "PERSLUCHT 3 MM",
-    "description": "Persluchtslang 3 mm",
+    "title": "M4 50 IMBUS + M4 35 KRUIS",
+    "description": "M4 50 IMBUS + M4 35 KRUIS",
     "remark": "Opschrift: PERSLUCHT 3 MM\nCopied to 165\nCopied to 170",
     "searchTag": [
-      "PERSLUCHT",
-      "3",
-      "MM"
+      "M4 50 IMBUS + M4 35 KRUIS"
     ],
     "sourceLabel": "PERSLUCHT 6 MM",
     "photo": "images/MVIMG_20261028_141201.jpg",
