@@ -2687,12 +2687,12 @@
   {
     "position": "L29/3",
     "number": "143",
-    "title": "STEPUP DOWN",
-    "description": "Step-up / step-down spanningsomzetters; opschrift te controleren",
+    "title": "STEP DOWN WITH BIG DISPLAY",
+    "description": " step-down spanningsomzetters",
     "remark": "Lichte tekst DOWN onder STEPUP zichtbaar; te controleren",
     "searchTag": [
-      "STEPUP",
-      "DOWN"
+      "STEP DOWN",
+      "DISPLAY"
     ],
     "sourceLabel": "STEPUP DOWN",
     "photo": "images/MVIMG_20261028_141301.jpg",
