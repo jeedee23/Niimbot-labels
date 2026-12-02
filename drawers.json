@@ -4551,10 +4551,12 @@
   {
     "position": "L50/2",
     "number": "247",
-    "title": "",
-    "description": "",
+    "title": "CNC FREZEN VOOR ALUMINIUM",
+    "description": "CNC FREZEN VOOR ALUMINIUM",
     "remark": "",
-    "searchTag": [],
+    "searchTag": [
+      "CNC FREZEN VOOR ALUMINIUM"
+    ],
     "sourceLabel": null,
     "photo": null,
     "storageType": "long250",
