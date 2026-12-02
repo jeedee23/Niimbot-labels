@@ -2307,16 +2307,11 @@
   {
     "position": "L25/3",
     "number": "123",
-    "title": "VOEDING 220 AC -> 3.3 DC",
-    "description": "VOEDING 220 AC -> 3.3 DC",
-    "remark": "Spanning 3.3 DC lijkt leesbaar; te controleren",
+    "title": "LEEG",
+    "description": "LEEG",
+    "remark": "LEEG",
     "searchTag": [
-      "VOEDING",
-      "220",
-      "AC",
-      "->",
-      "3.3",
-      "DC"
+      "LEEG"
     ],
     "sourceLabel": "VOEDING 220 AC -> 3.3 DC",
     "photo": "images/MVIMG_20261028_141319.jpg",
