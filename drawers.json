@@ -4571,7 +4571,7 @@
     "number": "248",
     "title": "CNC FREZEN VOOR STAAL",
     "description": "CNC FREZEN VOOR STAAL",
-    "remark": "Copied from 247",
+    "remark": "Copied from 247\nCopied to 249",
     "searchTag": [
       "CNC FREZEN VOOR STAAL"
     ],
@@ -4587,10 +4587,12 @@
   {
     "position": "L50/4",
     "number": "249",
-    "title": "",
-    "description": "",
-    "remark": "",
-    "searchTag": [],
+    "title": "CNC ONDERDELEN",
+    "description": "CNC ONDERDELEN",
+    "remark": "Copied from 247\nCopied from 248",
+    "searchTag": [
+      "CNC ONDERDELEN"
+    ],
     "sourceLabel": null,
     "photo": null,
     "storageType": "long250",
