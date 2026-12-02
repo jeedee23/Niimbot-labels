@@ -2190,11 +2190,11 @@
   {
     "position": "L24/2",
     "number": "117",
-    "title": "FAN",
-    "description": "FAN",
-    "remark": "Laatste tekens naast FAN niet betrouwbaar leesbaar",
+    "title": "FAN 40 mm 12VDC",
+    "description": "FAN 40 mm 12VDC",
+    "remark": "FAN 40 mm 12VDC",
     "searchTag": [
-      "FAN"
+      "FAN 40 mm 12VDC"
     ],
     "sourceLabel": "FAN",
     "photo": "images/MVIMG_20261028_141319.jpg",
