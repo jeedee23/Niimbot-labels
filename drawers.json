@@ -2284,13 +2284,16 @@
   {
     "position": "L25/2",
     "number": "122",
-    "title": "POTMETER DIGITAAL + AMP + ",
-    "description": "POTMETER DIGITAAL + AMP",
+    "title": "POTMETER DIGITAAL + AMP + MICRO USB 2 PINS ",
+    "description": "POTMETER DIGITAAL + AMP + MICRO USB 2 PINS ",
     "remark": "Laatste afkorting AMP niet volledig betrouwbaar leesbaar; te controleren",
     "searchTag": [
       "POTMETER",
       "DIGITAAL",
-      "AMP"
+      "AMP",
+      "MICRO",
+      "USB",
+      "2 PINS "
     ],
     "sourceLabel": "POTMETER DIGITAAL + AMP",
     "photo": "images/MVIMG_20261028_141319.jpg",
