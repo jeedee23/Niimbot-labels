@@ -768,7 +768,7 @@
     "number": "043",
     "title": "BANANA STEKKERS",
     "description": "Banaanstekkers",
-    "remark": "Opschrift: BANANA STEKKERS\nCopied from 042",
+    "remark": "Opschrift: BANANA STEKKERS\nCopied from 042\nCopied to 044",
     "searchTag": [
       "BANANA",
       "STEKKERS"
@@ -785,14 +785,15 @@
   {
     "position": "L9/4",
     "number": "044",
-    "title": "V-WIEL",
-    "description": "V-wielen",
-    "remark": "Opschrift: V-WIEL\nSwapped with 191",
+    "title": "BANANA STEKKERS SOLDEER",
+    "description": "Banaanstekkers",
+    "remark": "Opschrift: BANANA STEKKERS\nCopied from 042\nCopied from 043",
     "searchTag": [
-      "V-WIEL"
+      "BANANA",
+      "STEKKERS"
     ],
     "sourceLabel": "HAL AUTOMaat",
-    "photo": "images/MVIMG_20261028_141233.jpg",
+    "photo": "images/drawer_044_f00b8115697d4b03ba0d357ad67ad8ea.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
