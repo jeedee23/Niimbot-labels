@@ -2174,7 +2174,7 @@
     "number": "116",
     "title": "MINI VOEDING 220/5V DC",
     "description": "MINI VOEDING 220/5V DC",
-    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/5V DC",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/5V DC\nCopied to 117",
     "searchTag": [
       "te controlerenMINI VOEDING 220/5V DC"
     ],
@@ -2190,14 +2190,14 @@
   {
     "position": "L24/2",
     "number": "117",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 132",
+    "title": "MINI VOEDING 220/12V DC",
+    "description": "MINI VOEDING 220/12V DC",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/12V DC\nCopied from 116",
     "searchTag": [
-      "te controleren"
+      "te controlerenMINI VOEDING 220/12V DC"
     ],
     "sourceLabel": "FAN",
-    "photo": "images/MVIMG_20261028_141314.jpg",
+    "photo": "images/drawer_117_0f18a319ae96452bb2fcdf60fd0f93e1.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
