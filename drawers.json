@@ -4533,10 +4533,12 @@
   {
     "position": "L50/1",
     "number": "246",
-    "title": "CNC INSERT ",
-    "description": "",
+    "title": "CNC INSERT TOOL + INSERTS",
+    "description": "CNC INSERT TOOL + INSERTS",
     "remark": "",
-    "searchTag": [],
+    "searchTag": [
+      "CNC INSERT TOOL + INSERTS"
+    ],
     "sourceLabel": null,
     "photo": null,
     "storageType": "long250",
