@@ -2172,11 +2172,11 @@
   {
     "position": "L24/1",
     "number": "116",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131",
+    "title": "MINI VOEDING 220/5V DC",
+    "description": "MINI VOEDING 220/5V DC",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/5V DC",
     "searchTag": [
-      "te controleren"
+      "te controlerenMINI VOEDING 220/5V DC"
     ],
     "sourceLabel": "TEST SOLDEER BORDEN",
     "photo": "images/MVIMG_20261028_141314.jpg",
