@@ -2192,7 +2192,7 @@
     "number": "117",
     "title": "MINI VOEDING 220/12V DC",
     "description": "MINI VOEDING 220/12V DC",
-    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/12V DC\nCopied from 116",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/12V DC\nCopied from 116\nCopied to 118",
     "searchTag": [
       "te controlerenMINI VOEDING 220/12V DC"
     ],
@@ -2208,14 +2208,14 @@
   {
     "position": "L24/3",
     "number": "118",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 133",
+    "title": "MINI VOEDING 220/3.3V DC",
+    "description": "MINI VOEDING 220/3.3V DC",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131MINI VOEDING 220/3.3V DC\nCopied from 116\nCopied from 117",
     "searchTag": [
-      "te controleren"
+      "te controlerenMINI VOEDING 220/3.3V DC"
     ],
     "sourceLabel": "HAL EFFECT + IR ENDSTOP + LASER DIST",
-    "photo": "images/MVIMG_20261028_141314.jpg",
+    "photo": "images/drawer_118_9ecf92ef0bae41559e8e27b1d327bed8.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
