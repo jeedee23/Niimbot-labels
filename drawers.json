@@ -2172,16 +2172,14 @@
   {
     "position": "L24/1",
     "number": "116",
-    "title": "TEST SOLDEER BORDEN",
-    "description": "TEST SOLDEER BORDEN",
-    "remark": "Opschrift: TEST SOLDEER BORDEN",
+    "title": "ONBEKEND",
+    "description": "Geen leesbaar opschrift; inhoud te controleren",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 131",
     "searchTag": [
-      "TEST",
-      "SOLDEER",
-      "BORDEN"
+      "te controleren"
     ],
     "sourceLabel": "TEST SOLDEER BORDEN",
-    "photo": "images/MVIMG_20261028_141319.jpg",
+    "photo": "images/MVIMG_20261028_141314.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -2471,14 +2469,16 @@
   {
     "position": "L27/1",
     "number": "131",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "title": "TEST SOLDEER BORDEN",
+    "description": "TEST SOLDEER BORDEN",
+    "remark": "Opschrift: TEST SOLDEER BORDEN\nSwapped with 116",
     "searchTag": [
-      "te controleren"
+      "TEST",
+      "SOLDEER",
+      "BORDEN"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141314.jpg",
+    "photo": "images/MVIMG_20261028_141319.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
