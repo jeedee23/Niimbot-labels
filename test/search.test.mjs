@@ -49,3 +49,34 @@ test('mini matches actual contents across storage types, not storage metadata', 
   assert.deepEqual(records.filter(createDrawerFilter('MINI')).map(drawer => drawer.number),
     ['002', '003', '004', '005']);
 });
+
+test('quoted substrings are literal, case-insensitive and combined with AND', () => {
+  const record = { ...drawers[0], title: 'Volledig', description: 'LED strip warm white',
+    remark: '', searchTag: [] };
+  for (const query of ['"led"', '"LED" "ig"', '"warm white" strip', 'strip "warm white"']) {
+    assert.ok(createDrawerFilter(query)(record), query);
+  }
+  for (const query of ['"led" "missing"', '"warm  white"', '"white warm"', '"warm*white"']) {
+    assert.equal(createDrawerFilter(query)(record), false, query);
+  }
+  const embedded = { ...record, description: '' };
+  assert.ok(createDrawerFilter('"led" "ig"')(embedded));
+  assert.equal(createDrawerFilter('"led "')(embedded), false);
+  assert.ok(createDrawerFilter('"led "')(record));
+});
+
+test('quoted phrases stay within individual fields and preserve whitespace', () => {
+  assert.equal(numbers('"screws Stainless"').length, 0);
+  assert.equal(numbers('"Stainless steel"').length, 210);
+  assert.equal(numbers('"Stainless steel "').length, 0);
+  assert.equal(numbers('" Stainless steel"').length, 0);
+  assert.equal(numbers('"90-96"').length, 210);
+  assert.equal(numbers('"hardware INOX"').length, 0);
+});
+
+test('empty quotes are ignored and an unfinished quote searches the phrase typed so far', () => {
+  assert.equal(numbers('""').length, 210);
+  assert.equal(numbers('"" screws').length, 210);
+  assert.equal(numbers('"Stainless steel').length, 210);
+  assert.equal(numbers('"missing phrase').length, 0);
+});

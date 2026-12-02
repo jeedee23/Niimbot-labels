@@ -5,10 +5,11 @@ export function createDrawerFilter(query) {
     const end = Number(range[2]);
     return drawer => Number(drawer.number) >= start && Number(drawer.number) <= end;
   }
-  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const words = Array.from(query.toLocaleLowerCase().matchAll(/"([^"]*)"?|([^\s"]+)/g),
+    match => match[1] ?? match[2]).filter(Boolean);
   return drawer => {
-    const text = [drawer.number, drawer.position, drawer.title, drawer.description, drawer.remark,
-      ...drawer.searchTag].join(' ').toLocaleLowerCase();
-    return words.every(word => text.includes(word));
+    const fields = [drawer.number, drawer.position, drawer.title, drawer.description, drawer.remark,
+      ...drawer.searchTag].map(value => value.toLocaleLowerCase());
+    return words.every(word => fields.some(value => value.includes(word)));
   };
 }
