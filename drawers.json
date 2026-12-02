@@ -2208,19 +2208,14 @@
   {
     "position": "L24/3",
     "number": "118",
-    "title": "HAL EFFECT + IR ENDSTOP + LASER DIST",
-    "description": "Hall-effect sensoren, IR-eindstops en laser-afstandsmodules",
-    "remark": "Opschrift HAL EFFECT; bedoeld Hall-effect",
+    "title": "ONBEKEND",
+    "description": "Geen leesbaar opschrift; inhoud te controleren",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 133",
     "searchTag": [
-      "HAL",
-      "EFFECT",
-      "IR",
-      "ENDSTOP",
-      "LASER",
-      "DIST"
+      "te controleren"
     ],
     "sourceLabel": "HAL EFFECT + IR ENDSTOP + LASER DIST",
-    "photo": "images/MVIMG_20261028_141319.jpg",
+    "photo": "images/MVIMG_20261028_141314.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -2507,14 +2502,19 @@
   {
     "position": "L27/3",
     "number": "133",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "title": "HAL EFFECT + IR ENDSTOP + LASER DIST",
+    "description": "Hall-effect sensoren, IR-eindstops en laser-afstandsmodules",
+    "remark": "Opschrift HAL EFFECT; bedoeld Hall-effect\nSwapped with 118",
     "searchTag": [
-      "te controleren"
+      "HAL",
+      "EFFECT",
+      "IR",
+      "ENDSTOP",
+      "LASER",
+      "DIST"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141314.jpg",
+    "photo": "images/MVIMG_20261028_141319.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
