@@ -2190,14 +2190,14 @@
   {
     "position": "L24/2",
     "number": "117",
-    "title": "FAN 40 mm 12VDC",
-    "description": "FAN 40 mm 12VDC",
-    "remark": "FAN 40 mm 12VDC",
+    "title": "ONBEKEND",
+    "description": "Geen leesbaar opschrift; inhoud te controleren",
+    "remark": "Geen leesbaar label; inhoud te controleren\nSwapped with 132",
     "searchTag": [
-      "FAN 40 mm 12VDC"
+      "te controleren"
     ],
     "sourceLabel": "FAN",
-    "photo": "images/MVIMG_20261028_141319.jpg",
+    "photo": "images/MVIMG_20261028_141314.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
@@ -2489,14 +2489,14 @@
   {
     "position": "L27/2",
     "number": "132",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; inhoud te controleren",
+    "title": "FAN 40 mm 12VDC",
+    "description": "FAN 40 mm 12VDC",
+    "remark": "FAN 40 mm 12VDC\nSwapped with 117",
     "searchTag": [
-      "te controleren"
+      "FAN 40 mm 12VDC"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141314.jpg",
+    "photo": "images/MVIMG_20261028_141319.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
