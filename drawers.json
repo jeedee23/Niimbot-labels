@@ -4553,7 +4553,7 @@
     "number": "247",
     "title": "CNC FREZEN VOOR ALUMINIUM",
     "description": "CNC FREZEN VOOR ALUMINIUM",
-    "remark": "",
+    "remark": "Copied to 248",
     "searchTag": [
       "CNC FREZEN VOOR ALUMINIUM"
     ],
@@ -4569,10 +4569,12 @@
   {
     "position": "L50/3",
     "number": "248",
-    "title": "",
-    "description": "",
-    "remark": "",
-    "searchTag": [],
+    "title": "CNC FREZEN VOOR STAAL",
+    "description": "CNC FREZEN VOOR STAAL",
+    "remark": "Copied from 247",
+    "searchTag": [
+      "CNC FREZEN VOOR STAAL"
+    ],
     "sourceLabel": null,
     "photo": null,
     "storageType": "long250",
