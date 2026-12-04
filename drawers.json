@@ -2205,12 +2205,13 @@
   {
     "position": "L23/2",
     "number": "112",
-    "title": "PIN HEADERS",
-    "description": "PIN HEADERS",
+    "title": "PIN HEADERS JUMPERS",
+    "description": "PIN HEADERS EN JUMPERS",
     "remark": "Opschrift bleek; PIN HEADERS te controleren",
     "searchTag": [
       "PIN",
-      "HEADERS"
+      "HEADERS",
+      "JUMPERS"
     ],
     "sourceLabel": "PIN HEADERS",
     "photo": "images/MVIMG_20261028_141322.jpg",
