@@ -8,6 +8,7 @@ const drawers = Array.from({ length: 210 }, (_, index) => ({
   title: 'M3 screws',
   description: 'Stainless steel',
   remark: 'Size 90-96',
+  link: '',
   searchTag: ['hardware', 'INOX']
 }));
 const numbers = query => drawers.filter(createDrawerFilter(query)).map(drawer => drawer.number);
@@ -17,6 +18,12 @@ test('drawer range includes both endpoints and matches numbers rather than conte
   for (const query of ['90-96', '090-096', ' 90 - 096 ']) {
     assert.deepEqual(numbers(query), expected);
   }
+});
+
+test('links are included in content search', () => {
+  const record = { ...drawers[0], link: 'https://example.com/data-sheet' };
+  assert.ok(createDrawerFilter('EXAMPLE.com')(record));
+  assert.ok(createDrawerFilter('"data-sheet" screws')(record));
 });
 
 test('range handles single drawers, boundaries, and empty or reversed intervals', () => {

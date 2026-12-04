@@ -5,7 +5,7 @@ import { storageTypes, storageFlags } from '../html/storage.js';
 import { applyPatch, validateInventory, applyContentUpdates, contentFields, appendRemark } from '../lib/inventory-schema.mjs';
 import { createDrawerFilter } from '../html/search.js';
 
-const inventory = JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8'));
+const inventory = validateInventory(JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8')));
 const snapshot = drawer => Object.fromEntries(contentFields.map(field => [field, structuredClone(drawer[field])]));
 
 test('331 locations have the approved exclusive initial storage ranges and consistent boolean flags', () => {

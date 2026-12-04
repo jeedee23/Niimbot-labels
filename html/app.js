@@ -1,5 +1,5 @@
-const fields = ['title', 'description', 'searchTag', 'remark'];
-const editFields = [...fields, 'storageType'];
+const fields = ['title', 'description', 'searchTag', 'remark', 'link'];
+const editFields = ['title', 'description', 'searchTag', 'remark', 'storageType', 'link'];
 const delay = 10000;
 const elements = Object.fromEntries([
   'drawers', 'search', 'count', 'status', 'save', 'reload', 'export', 'empty',
@@ -216,6 +216,21 @@ function updateRow(drawer) {
   row.description.textContent = drawer.description;
   row.storage.textContent = storageTypes.find(type => type.value === drawer.storageType).label;
   row.selectButton.setAttribute('aria-label', `Drawer ${drawer.number}, ${drawer.title}, position ${drawer.position}, ${row.storage.textContent}`);
+  row.linkAction.hidden = true;
+  row.linkHint.hidden = !drawer.link;
+  row.linkAction.removeAttribute('href');
+  if (drawer.link) {
+    try {
+      const url = new URL(drawer.link);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        row.linkAction.href = url.href;
+        row.linkAction.hidden = false;
+        row.linkHint.hidden = true;
+      }
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+    }
+  }
   if (editorNumber === drawer.number) void updatePreview();
 }
 
@@ -761,7 +776,13 @@ function render() {
       filter();
     });
     inputs.storageType = storageInput;
-    rows.set(drawer.number, { element: tr, status: rowStatus, inputs, checkbox, selectButton, title, description, storage });
+    const linkAction = document.createElement('a');
+    linkAction.textContent = 'Open link';
+    linkAction.target = '_blank';
+    linkAction.rel = 'noopener noreferrer';
+    const linkHint = document.createElement('small');
+    linkHint.textContent = 'To open, use an absolute HTTP or HTTPS link.';
+    rows.set(drawer.number, { element: tr, status: rowStatus, inputs, checkbox, selectButton, title, description, storage, linkAction, linkHint });
     updateRow(drawer);
     fragment.append(tr);
   }
@@ -816,6 +837,7 @@ function openEditor(number) {
     const input = rows.get(editorNumber).inputs[field];
     input.readOnly = false;
     label.append(caption, input);
+    if (field === 'link') label.append(rows.get(editorNumber).linkAction, rows.get(editorNumber).linkHint);
     elements['editor-fields'].append(label);
   }
   elements.results.hidden = true;

@@ -13,7 +13,7 @@ const inventory = () => Array.from({ length: 331 }, (_, index) => ({
   number: String(index + 1).padStart(3, '0'),
   position: `L${Math.floor(index / 5) + 1}/${index % 5 + 1}`,
   title: `Title ${index}`, description: ` Description ${index}\n `,
-  searchTag: [` tag ${index} `], remark: `Remark ${index}`, photo: null, sourceLabel: `Original ${index}`,
+  searchTag: [` tag ${index} `], remark: `Remark ${index}`, link: `https://example.com/${index}`, photo: null, sourceLabel: `Original ${index}`,
   storageType: 'mini125', ...storageFlags('mini125')
 }));
 const snapshot = drawer => Object.fromEntries(contentFields.map(field => [field, structuredClone(drawer[field])]));
@@ -166,9 +166,20 @@ test('reviewed copy saves destination edits and both history notes atomically', 
   assert.equal((await f.send(payload)).status, 200);
   const disk = JSON.parse(await readFile(f.path, 'utf8'));
   assert.equal(disk[1].title, 'Reviewed title');
+  assert.equal(disk[1].link, source.link);
+  assert.equal(disk[0].link, source.link);
   assert.equal(disk[0].title, source.title);
   assert.equal(disk[0].remark, `${source.remark}\nCopied to 002`);
   assert.equal(disk[1].remark, `${source.remark}\nCopied from 001`);
+});
+
+test('a concurrent link change prevents a content swap', () => {
+  const drawers = inventory();
+  const payload = swap(drawers);
+  drawers[1].link = 'https://example.com/changed';
+  const before = structuredClone(drawers);
+  assert.throws(() => applyContentUpdates(drawers, payload), error => error.status === 409);
+  assert.deepEqual(drawers, before);
 });
 
 test('copy source conflict prevents saving destination or history', () => {

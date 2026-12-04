@@ -5,7 +5,7 @@ import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from 'jose';
 import { createWorker } from '../worker.mjs';
 import { contentFields, validateInventory, appendRemark } from '../lib/inventory-schema.mjs';
 
-const inventory = JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8'));
+const inventory = validateInventory(JSON.parse(await readFile(new URL('../drawers.json', import.meta.url), 'utf8')));
 const keys = await generateKeyPair('RS256');
 const jwk = await exportJWK(keys.publicKey);
 jwk.kid = 'test-key';
@@ -121,6 +121,19 @@ function sendContent(f, payload, requestOrigin = origin) {
     body: JSON.stringify(payload)
   }), env);
 }
+
+test('hosted legacy inventory accepts and persists a link and rejects stale edits', async () => {
+  const f = fixture();
+  for (const drawer of f.remote()) delete drawer.link;
+  const response = await f.get();
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).drawers[100].link, '');
+  const link = 'https://example.com/item?a=1&b=2';
+  const saved = await f.patch({ base: { link: '' }, changes: { link } });
+  assert.equal(saved.status, 200);
+  assert.equal(f.remote()[100].link, link);
+  assert.equal((await f.patch({ base: { link: '' }, changes: { link: 'stale' } })).status, 409);
+});
 
 test('hosted swap saves both drawers in one GitHub inventory commit', async () => {
   const f = fixture();

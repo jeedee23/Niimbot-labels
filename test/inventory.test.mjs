@@ -108,6 +108,30 @@ test('API persists exact spaces, newlines and tags to disk', async t => {
   assert.equal((await createInventoryStore(f.path).read())[100].title, changes.title);
 });
 
+test('legacy links default to empty and link edits persist exactly with conflict checks', async t => {
+  const f = await fixture(t);
+  const old = (await f.get())[100];
+  assert.equal(old.link, '');
+  const link = 'https://example.com/a%20b?x=1&y=two#section';
+  const response = await f.patch('101', { link: old.link }, { link });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).drawer.link, link);
+  assert.equal(JSON.parse(await readFile(f.path, 'utf8'))[100].link, link);
+  assert.equal((await f.get())[100].link, link);
+  assert.equal((await f.patch('101', { link: '' }, { link: 'another' })).status, 409);
+  assert.equal((await f.patch('101', { link }, { link: null })).status, 400);
+});
+
+test('legacy link normalization does not accept invalid existing link values', async () => {
+  const records = JSON.parse(await readFile(inventoryPath, 'utf8'));
+  delete records[0].link;
+  assert.equal(validateInventory(structuredClone(records))[0].link, '');
+  for (const invalid of [null, 1, [], 'x'.repeat(20001)]) {
+    records[0].link = invalid;
+    assert.throws(() => validateInventory(structuredClone(records)), /Invalid inventory record/);
+  }
+});
+
 test('API persists storage type and all five boolean flags together', async t => {
   const f = await fixture(t);
   const old = (await f.get())[330];
