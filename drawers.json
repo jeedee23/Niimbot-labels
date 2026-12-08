@@ -4090,11 +4090,12 @@
   {
     "position": "L42/1",
     "number": "206",
-    "title": "M5 moeren BOL",
-    "description": "M bolle moeren",
+    "title": "M4 en M5 moeren BOL",
+    "description": "M4 en M5 bolle moeren",
     "remark": "Onderste opschrift deels leesbaar als M5; type te controleren",
     "searchTag": [
-      "M5"
+      "M5",
+      "M4"
     ],
     "sourceLabel": "M5",
     "photo": "images/MVIMG_20261028_141233.jpg",
