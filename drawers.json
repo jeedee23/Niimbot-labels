@@ -3994,7 +3994,7 @@
     "number": "201",
     "title": "HEX BOUTEN M5 X 50",
     "description": "HEX BOUTEN M5 X 50",
-    "remark": "HEX BOUTEN M5 X 50",
+    "remark": "HEX BOUTEN M5 X 50\nCopied to 202",
     "searchTag": [
       "HEX BOUTEN M5 X 50"
     ],
@@ -4011,14 +4011,14 @@
   {
     "position": "L41/2",
     "number": "202",
-    "title": "ONBEKEND",
-    "description": "Geen leesbaar opschrift; inhoud te controleren",
-    "remark": "Geen leesbaar label; bouten zichtbaar, maat te controleren",
+    "title": "HEX BOUTEN M5 X 50",
+    "description": "HEX BOUTEN M5 X 50",
+    "remark": "HEX BOUTEN M5 X 50\nCopied from 201",
     "searchTag": [
-      "te controleren"
+      "HEX BOUTEN M5 X 50"
     ],
     "sourceLabel": "",
-    "photo": "images/MVIMG_20261028_141233.jpg",
+    "photo": "images/drawer_202_a217c0d997bc4608ab2180ad9e5193e9.jpg",
     "storageType": "mini125",
     "is_mini125": true,
     "is_long_drawer_250": false,
