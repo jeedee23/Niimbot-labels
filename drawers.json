@@ -5372,10 +5372,12 @@
   {
     "position": "L56/5",
     "number": "280",
-    "title": "",
-    "description": "",
+    "title": "LASER PANASONIC DISTANCE 0-5V",
+    "description": "LASER PANASONIC DISTANCE 0-5V",
     "remark": "",
-    "searchTag": [],
+    "searchTag": [
+      "LASER PANASONIC DISTANCE 0-5V"
+    ],
     "sourceLabel": null,
     "photo": null,
     "storageType": "long250",
