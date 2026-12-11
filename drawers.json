@@ -574,7 +574,7 @@
     "number": "031",
     "title": "BOUT M6 X 30",
     "description": "BOUT M6 X 30",
-    "remark": "BOUT M6 X 30",
+    "remark": "BOUT M6 X 30\nCopied to 032",
     "searchTag": [
       "BOUT M6 X 30"
     ],
@@ -591,11 +591,11 @@
   {
     "position": "L7/2",
     "number": "032",
-    "title": "NON EXIST",
-    "description": "Non exist",
-    "remark": "This drawer will come",
+    "title": "BOUT M6 X 30",
+    "description": "BOUT M6 X 30",
+    "remark": "BOUT M6 X 30\nCopied from 031",
     "searchTag": [
-      "empty"
+      "BOUT M6 X 30"
     ],
     "photo": null,
     "sourceLabel": null,
